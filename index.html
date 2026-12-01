@@ -3663,7 +3663,7 @@ SELECT required_fields FROM campaigns WHERE slug = 'SLUG';</pre>
    A home-screen app on iOS can sit on a cached copy of this file for a long
    time. version.txt is fetched with no-store so it is always the real one;
    if it does not match the build running here, reload once. */
-var KRW_BUILD = '20261201-084500';
+var KRW_BUILD = '20261201-085000';
 /* The Funnel tab always opens a fresh copy of the page (it has no auto-update of its own). */
 (function(){ try{ var f=document.getElementById('nav-funnel'); if(!f) return;
   var fresh=function(){ f.href='https://krwmarketingsolutions.github.io/portal/funnel.html?t='+Date.now(); };
@@ -3679,9 +3679,15 @@ var KRW_BUILD = '20261201-084500';
         if (!t) return;
         var latest = String(t).trim();
         if (latest && latest !== KRW_BUILD) {
-          reloaded = true;                       // one reload, never a loop
+          reloaded = true;
+          /* Dec 1: never loop. If this copy was already loaded for the latest build and still
+             doesn't match, a cache is serving an old copy, so stop here instead of reloading again.
+             Each reload gets a unique address so no browser or CDN cache can hand back a stale copy. */
+          var tries = 0; try { tries = parseInt(sessionStorage.getItem('krw_reload_' + latest) || '0', 10) || 0; } catch (e) {}
+          if (tries >= 2) return;
+          try { sessionStorage.setItem('krw_reload_' + latest, String(tries + 1)); } catch (e) {}
           var u = location.href.split('#')[0].split('?')[0];
-          location.replace(u + '?v=' + encodeURIComponent(latest));
+          location.replace(u + '?v=' + encodeURIComponent(latest) + '&r=' + Date.now());
         }
       })
       .catch(function () {});                    // offline is not an error here
