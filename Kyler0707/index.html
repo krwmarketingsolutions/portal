@@ -175,6 +175,7 @@
   <section class="cards" id="cards" aria-label="Current buyers"></section>
 
   <section class="filters" aria-label="Filters">
+    <div class="frow" id="vrow"><span class="flabel">Campaign</span><span id="f-vert" class="frow"></span></div>
     <div class="frow"><span class="flabel">Received</span><span id="f-range" class="frow"></span></div>
     <div class="frow"><span class="flabel">Buyer</span><span id="f-buyer" class="frow"></span></div>
     <div class="frow"><span class="flabel">Disposition</span><span id="f-bucket" class="frow"></span></div>
@@ -215,7 +216,12 @@
   var EMBED = false; try { EMBED = window.self !== window.top; } catch (e) { EMBED = true; }
   if (EMBED || /[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');
   var API = 'https://krw-backend-production.up.railway.app';
-  var CURRENT = ['NLD CPA','CAG','Legal Advocate Group','Eilers Law'];
+  var MVA_BUYERS = ['NLD CPA','CAG','Legal Advocate Group','Eilers Law'];
+  /* Campaign filter: MVA, Rideshare, Roblox or everything. Each campaign has its own current buyers. */
+  var VERTS = [['mva','MVA'],['rideshare','Rideshare'],['roblox','Roblox'],['all','All campaigns']];
+  var VBUYERS = { mva: MVA_BUYERS, rideshare: ['CH-AD'], roblox: ['CH-AD'], all: MVA_BUYERS.concat(['CH-AD']) };
+  var CURRENT = MVA_BUYERS;
+  function vertOf(l){ var c = String(l.campaign||'').toLowerCase(); return /rideshare/.test(c) ? 'rideshare' : /roblox/.test(c) ? 'roblox' : 'mva'; }
   var BUCKETS = [
     ['signed','Signed','#1F4D36'], ['pending','Pending','#8C6A44'], ['open','Open','#2F5573'],
     ['awaiting','Awaiting update','#B9AE95'], ['rejected','Rejected','#8E3B2F'], ['aged','Aged out','#D9A99F'],
@@ -232,7 +238,7 @@
   ];
 
   var token = ''; try { token = localStorage.getItem('krw_token') || ''; } catch(e){}
-  var S = { leads:[], range:'30', buyer:'current', bucket:'all', q:'', state:'', pub:'', sortK:'received_at', sortD:-1, limit:200, loadedAt:null };
+  var S = { leads:[], vert:'mva', range:'30', buyer:'current', bucket:'all', q:'', state:'', pub:'', sortK:'received_at', sortD:-1, limit:200, loadedAt:null };
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -253,14 +259,16 @@
       if(/reject/.test(d)) return (l.disp_source === 'aged_out' || /no buyer update/.test(n)) ? 'aged' : 'rejected';
       return 'open';
     }
-    if(!l.buyer_name) return 'notsent';
+    if(!l._buyer) return 'notsent';
     if(l.status === 'forwarded') return 'awaiting';
     if(l.status === 'buyer_rejected') return 'declined';
     return 'notsent';
   }
   function prep(l){
     l._name = ((l.first_name||'')+' '+(l.last_name||'')).trim() || '(no name)';
-    l._buyer = l.buyer_name || '';
+    l._vert = vertOf(l);
+    /* LA-HI's Rideshare and Roblox leads go straight to CH-AD's intake and carry no buyer name */
+    l._buyer = l.buyer_name || (/-chad$/i.test(String(l.campaign||'')) && l.status !== 'rejected' ? 'CH-AD' : '');
     l._bucket = bucketOf(l);
     l._t = new Date(l.received_at).getTime() || 0;
     l._changed = l.disp_changed_at || '';
@@ -330,7 +338,9 @@
     }).then(function(){ $('refresh').disabled = false; });
   }
 
+  function inVert(l){ return S.vert === 'all' || l._vert === S.vert; }
   function inRange(l){
+    if(!inVert(l)) return false;
     if(S.range === 'all') return true;
     return l._t >= Date.now() - parseInt(S.range,10) * 86400000;
   }
@@ -350,7 +360,7 @@
 
   function fillSelects(){
     var st = {}, pb = {};
-    S.leads.forEach(function(l){ if(l.state) st[l.state]=1; if(l.publisher_sub) pb[l.publisher_sub]=1; });
+    S.leads.forEach(function(l){ if(!inVert(l)) return; if(l.state) st[l.state]=1; if(l.publisher_sub) pb[l.publisher_sub]=1; });
     function fill(el, first, keys, cur){
       el.innerHTML = '<option value="">'+first+'</option>' + keys.sort().map(function(k){ return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'; }).join('');
     }
@@ -419,6 +429,14 @@
 
   var view = [];
   function render(){
+    if(PARTNER) S.vert = 'mva';
+    CURRENT = VBUYERS[S.vert] || MVA_BUYERS;
+    $('vrow').style.display = PARTNER ? 'none' : '';
+    if(!PARTNER){
+      var vc = {mva:0,rideshare:0,roblox:0}; S.leads.forEach(function(l){ vc[l._vert]++; });
+      chips($('f-vert'), VERTS.map(function(v){ return [v[0], v[1], v[0]==='all' ? S.leads.length : vc[v[0]]]; }), S.vert, function(v){
+        S.vert = v; S.buyer = 'current'; S.bucket = 'all'; S.state = ''; S.pub = ''; S.limit = 200; fillSelects(); render(); });
+    }
     var base = S.leads.filter(inRange);
     renderCards(base);
 
@@ -429,7 +447,7 @@
     scoped.forEach(function(l){
       if(!l._buyer) bc.none++; else if(CURRENT.indexOf(l._buyer) > -1){ bc.current++; per[l._buyer]++; } else bc.past++;
     });
-    var buyerItems = [['current','All 4 buyers',bc.current]].concat(CURRENT.map(function(n){ return [n,n,per[n]]; }))
+    var buyerItems = [['current', CURRENT.length > 1 ? 'All ' + CURRENT.length + ' buyers' : 'All', bc.current]].concat(CURRENT.map(function(n){ return [n,n,per[n]]; }))
       .concat(PARTNER ? [['none','Not sent',bc.none]] : [['past','Past buyers',bc.past],['none','Not sent',bc.none]]);
     chips($('f-buyer'), buyerItems, S.buyer, function(v){ S.buyer = v; S.bucket = 'all'; S.limit = 200; render(); });
 
