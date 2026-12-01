@@ -95,6 +95,16 @@
   .p-open{background:var(--blue-soft);color:var(--blue)}
   .p-awaiting{background:var(--paper-2);color:var(--ink-2)}
   .p-rejected{background:var(--red-soft);color:var(--red)}
+  /* rideshare stages, same wording and colors as the publisher portal (patch 416) */
+  .sg{font-family:var(--sans);display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .sg::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.85}
+  .sg-blue{background:#DFE9F5;color:#2B5C8F} .sg-slate{background:#E6E8EC;color:#4D5866}
+  .sg-amber{background:#F6E8CC;color:#8A5A12} .sg-purple{background:#ECE3F3;color:#5E3A7E}
+  .sg-teal{background:#D8ECEA;color:#1E6660} .sg-green{background:#DDEBE1;color:#1F4D36}
+  .sg-red{background:var(--red-soft);color:var(--red)} .sg-grey{background:var(--paper-2);color:var(--ink-3)}
+  .rs-prog{display:flex;gap:3px;margin-top:6px;width:120px}
+  .rs-prog i{flex:1;height:4px;border-radius:2px;background:var(--paper-2)} .rs-prog i.on{background:#3E7A57}
+  .rawnote{font-size:12px;color:var(--ink-3);margin-top:4px}
   .p-aged{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1px var(--red-soft)}
   .p-declined,.p-notsent{background:transparent;color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line)}
   .buyer{font-family:var(--sans);font-size:12.5px;font-weight:700;color:var(--green)}
@@ -264,16 +274,47 @@
     if(l.status === 'buyer_rejected') return 'declined';
     return 'notsent';
   }
+  /* Rideshare: the same stages, labels and notes the publishers see on their portal (server patch 416/417). */
+  var RS_TEXT = {
+    contacting:{label:'Contacting lead',color:'blue',step:1,desc:['Lead received. Intake is reaching out to the claimant now.','Intake is contacting the claimant.','New lead in the queue, first contact in progress.']},
+    calling:{label:'Attempting contact',color:'slate',step:2,desc:['Intake has called the claimant, no answer yet. Will keep dialing.','Contact attempts in progress, no answer so far. Intake will keep trying.','Claimant has not picked up yet. Intake is continuing to call.']},
+    docs:{label:'Collecting documents',color:'amber',step:3,desc:['Claimant reached. Collecting the documentation needed to create the case.','Gathering trip records and supporting documents to build the case.','Intake is collecting the case documents from the claimant.']},
+    verify:{label:'Verifying claim',color:'purple',step:4,desc:['Investigating the claims made and putting the case documents together.','Verifying the details of the claim and assembling the case file.','Claim is being corroborated while the case documents are prepared.']},
+    review:{label:'Pending attorney review',color:'teal',step:5,desc:['Case package complete and with the attorney for review.','All documents are in. Pending attorney review.',"Case file submitted, waiting on the attorney's review."]},
+    retained:{label:'Retained',color:'green',step:6,desc:['Claimant signed the retainer. Case retained.','Retained: the claimant has signed with the firm.']},
+    dq:{label:'DQ',color:'red',step:0,desc:['DQ: lead did not meet the qualification requirements and was returned.','DQ: reviewed by intake and did not qualify for a case, so it was returned.','DQ: screened out by intake, the claim did not meet the case criteria.','DQ: did not meet qualification requirements after screening and was returned.']},
+    closed:{label:'Closed',color:'red',step:0,desc:['Closed: the case did not move forward after review.','Closed by intake, the case did not progress.']},
+    delivered:{label:'Delivered',color:'grey',step:0,desc:['Delivered to intake, waiting on the first update.']},
+    notdelivered:{label:'Not delivered',color:'grey',step:0,desc:['Not delivered: the post did not pass our posting checks.']}
+  };
+  function rsStage(l){
+    if(!/ride|lyft|uber/i.test(String(l.campaign||''))) return null;
+    var raw = String(l.disp_note||''); var s = (raw.indexOf('—') > -1 ? raw.slice(raw.lastIndexOf('—')+1) : raw).trim().toLowerCase();
+    var bs = String(l.buyer_status||'').trim(), b = l._bucket, key;
+    if(l.status === 'rejected' && !l.buyer_name) key = 'notdelivered';
+    else if(b === 'signed') key = l.billable ? 'retained' : 'review';     /* reported signed, waiting on your approval */
+    else if(b === 'rejected' || b === 'aged' || b === 'declined') key = /dead/.test(s) ? 'dq' : 'closed';
+    else if(/^(signed|retained)$/i.test(bs) || /package/.test(s)) key = 'review';
+    else if(/corrobor/.test(s)) key = 'verify';
+    else if(/docs?\b|document/.test(s)) key = 'docs';
+    else if(/called/.test(s)) key = 'calling';
+    else if(/new lead/.test(s) || b === 'open' || b === 'pending') key = 'contacting';
+    else key = 'delivered';
+    var t = RS_TEXT[key], id = parseInt(l.id,10) || 0;
+    var desc = key === 'notdelivered' && /^(missing|invalid|duplicate)/i.test(String(l.buyer_error||'')) ? 'Not delivered: ' + l.buyer_error : t.desc[id % t.desc.length];
+    return { key:key, label:t.label, color:t.color, step:t.step, desc:desc };
+  }
   function prep(l){
     l._name = ((l.first_name||'')+' '+(l.last_name||'')).trim() || '(no name)';
     l._vert = vertOf(l);
     /* LA-HI's Rideshare and Roblox leads go straight to CH-AD's intake and carry no buyer name */
     l._buyer = l.buyer_name || (/-chad$/i.test(String(l.campaign||'')) && l.status !== 'rejected' ? 'CH-AD' : '');
     l._bucket = bucketOf(l);
+    l._stage = rsStage(l);
     l._t = new Date(l.received_at).getTime() || 0;
     l._changed = l.disp_changed_at || '';
     l._note = l.disp_note || (l._bucket === 'declined' || l._bucket === 'notsent' ? (l.buyer_error || '') : '');
-    l._hay = [l._name, l.phone, String(l.phone||'').replace(/\D/g,''), l.email, l.id, 'krw-'+l.id, l._note, l._buyer, l.state, l.publisher_sub, l.prev_buyer, l.prev_note].join(' ').toLowerCase();
+    l._hay = [l._stage ? l._stage.label : '', l._name, l.phone, String(l.phone||'').replace(/\D/g,''), l.email, l.id, 'krw-'+l.id, l._note, l._buyer, l.state, l.publisher_sub, l.prev_buyer, l.prev_note].join(' ').toLowerCase();
     return l;
   }
 
@@ -404,9 +445,12 @@
       case 'state':  return '<td>'+esc(l.state||'')+'</td>';
       case 'pub':    return '<td><span class="dim">'+esc(l.publisher_sub||'—')+'</span></td>';
       case 'buyer':  return '<td class="nowrap">'+(l._buyer?'<span class="buyer">'+esc(l._buyer)+'</span>':'<span class="buyer none">Not sent</span>')+'</td>';
-      case 'bucket': return '<td><span class="pill p-'+l._bucket+'">'+esc(BLABEL[l._bucket])+'</span>'+
+      case 'bucket': if(l._stage){ var st=l._stage, pr=''; if(st.step){ pr='<div class="rs-prog" title="Step '+st.step+' of 6">'; for(var i=1;i<=6;i++) pr+='<i'+(i<=st.step?' class="on"':'')+'></i>'; pr+='</div>'; }
+                        return '<td><span class="sg sg-'+st.color+'">'+esc(st.label)+'</span>'+pr+'</td>'; }
+                     return '<td><span class="pill p-'+l._bucket+'">'+esc(BLABEL[l._bucket])+'</span>'+
                         (l.disp_status && l.disp_status.toLowerCase() !== BLABEL[l._bucket].toLowerCase() && l._bucket !== 'aged' ? '<div class="dim" style="margin-top:3px">'+esc(l.disp_status)+'</div>' : '')+'</td>';
-      case 'note':   return '<td><div class="note">'+esc(l._note||'')+'</div>'+
+      case 'note':   if(l._stage) return '<td><div class="note">'+esc(l._stage.desc)+'</div>'+(l._note && l._note !== l._stage.desc ? '<div class="rawnote">Buyer: '+esc(l._note)+'</div>' : '')+'</td>';
+                     return '<td><div class="note">'+esc(l._note||'')+'</div>'+
                         (l.resent_at && l._buyer ? '<div class="resent">Resent as aged lead '+esc(fmtDate(l.resent_at))+(l.prev_buyer?' · was with '+esc(l.prev_buyer):'')+(l.prev_note?': '+esc(l.prev_note):'')+'</div>' : '')+'</td>';
       case 'changed':return '<td class="nowrap num dim" title="'+esc(l.disp_checked_at?'Last checked '+fmtDate(l.disp_checked_at,true):'')+'">'+esc(fmtDate(l._changed)||'—')+'</td>';
     }
