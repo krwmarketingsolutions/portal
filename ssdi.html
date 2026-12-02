@@ -657,8 +657,10 @@ function toggleSection(id){
   if (chev) chev.textContent = collapsed ? '▼' : '▶';
 }
 
+var MVA_PORTAL_URL = 'https://krwmarketingsolutions.github.io/leads-portal/';
+function isMvaPortalPub(pubId, loginId){ var s = String(pubId || '') + ' ' + String(loginId || ''); return /RIDESHARE|ROBLOX|-RS-|LA-HI|LEADBLOOM|NYC-MVA|KANTHONY|LJA-MVA/i.test(s) && !/JOSHUA/i.test(s); }
 window.addEventListener('load', function(){
-  try { var raw = sessionStorage.getItem('krw_sess'); if (raw) { S = JSON.parse(raw); showPortal(); } } catch(e) {}
+  try { var raw = sessionStorage.getItem('krw_sess'); if (raw) { S = JSON.parse(raw); if (isMvaPortalPub(S.pub_id, S.pub_id)) { sessionStorage.removeItem('krw_sess'); location.replace(MVA_PORTAL_URL + '?pub=' + encodeURIComponent(S.pub_id)); return; } showPortal(); } } catch(e) {}
   loadNotifPrefs();
 });
 
@@ -674,6 +676,11 @@ function doLogin(){
   fetch(API + '/publishers/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pub_id:pid}) })
   .then(function(r){ return r.json(); })
   .then(function(d){
+    if (d.ok && isMvaPortalPub(d.pub_id || pid, pid)) {
+      // Dec 2: Rideshare, Roblox and MVA lead publishers belong on the leads portal, which has
+      // their stage badges and buyer notes. This page only knows SSDI calls, so send them there signed in.
+      location.replace(MVA_PORTAL_URL + '?pub=' + encodeURIComponent(pid)); return;
+    }
     if (d.ok) {
       S = { pub_id: d.pub_id || pid, name: d.name || pid, campaign: d.campaign || 'SSDI', did: d.did || null, payout_rate: d.payout_rate || null };
     } else {
