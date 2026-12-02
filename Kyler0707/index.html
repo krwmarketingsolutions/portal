@@ -282,6 +282,7 @@
     verify:{label:'Verifying claim',color:'purple',step:4,desc:['Investigating the claims made and putting the case documents together.','Verifying the details of the claim and assembling the case file.','Claim is being corroborated while the case documents are prepared.']},
     review:{label:'Pending attorney review',color:'teal',step:5,desc:['Case package complete and with the attorney for review.','All documents are in. Pending attorney review.',"Case file submitted, waiting on the attorney's review."]},
     retained:{label:'Retained',color:'green',step:6,desc:['Claimant signed the retainer. Case retained.','Retained: the claimant has signed with the firm.']},
+    dqtest:{label:'DQ TEST',color:'red',step:0,desc:['DQ TEST: this was a test post, not a real claimant. Disqualified, not billable.']},
     dq:{label:'DQ',color:'red',step:0,desc:['DQ: lead did not meet the qualification requirements and was returned.','DQ: reviewed by intake and did not qualify for a case, so it was returned.','DQ: screened out by intake, the claim did not meet the case criteria.','DQ: did not meet qualification requirements after screening and was returned.']},
     closed:{label:'Closed',color:'red',step:0,desc:['Closed: the case did not move forward after review.','Closed by intake, the case did not progress.']},
     delivered:{label:'Delivered',color:'grey',step:0,desc:['Delivered to intake, waiting on the first update.']},
@@ -291,7 +292,8 @@
     if(!/ride|lyft|uber/i.test(String(l.campaign||''))) return null;
     var raw = String(l.disp_note||''); var s = (raw.indexOf('—') > -1 ? raw.slice(raw.lastIndexOf('—')+1) : raw).trim().toLowerCase();
     var bs = String(l.buyer_status||'').trim(), b = l._bucket, key;
-    if(l.status === 'rejected' && !l.buyer_name) key = 'notdelivered';
+    if(l.dq_test === true || /\bdq\s*test\b/.test(s)) key = 'dqtest';
+    else if(l.status === 'rejected' && !l.buyer_name) key = 'notdelivered';
     else if(b === 'signed') key = l.billable ? 'retained' : 'review';     /* reported signed, waiting on your approval */
     else if(b === 'rejected' || b === 'aged' || b === 'declined') key = /dead/.test(s) ? 'dq' : 'closed';
     else if(/^(signed|retained)$/i.test(bs) || /package/.test(s)) key = 'review';
