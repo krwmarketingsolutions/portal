@@ -238,9 +238,9 @@ tbody tr:hover td{background:var(--paper);}
         <div style="font-size:11px;color:var(--ink-3);margin-top:2px">total postings sent</div>
       </div>
       <div class="card" style="padding:14px 18px;text-align:center;border-top:3px solid var(--brown)">
-        <div style="font-size:11px;font-weight:600;letter-spacing:.05em;color:var(--ink-3)">1696 Filed</div>
+        <div id="box2-label" style="font-size:11px;font-weight:600;letter-spacing:.05em;color:var(--ink-3)">1696 Filed</div>
         <div id="signed-total" style="font-size:26px;font-weight:600;color:var(--green);margin-top:4px">—</div>
-        <div style="font-size:11px;color:var(--ink-3);margin-top:2px">connected calls</div>
+        <div id="box2-sub" style="font-size:11px;color:var(--ink-3);margin-top:2px">connected calls</div>
         <div id="signed-cpa" style="font-size:13px;font-weight:600;color:var(--green);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">—</div>
       </div>
       <div class="card" id="jsigned-box" style="display:none;padding:14px 18px;text-align:center;border-top:3px solid var(--brown)">
@@ -326,7 +326,7 @@ tbody tr:hover td{background:var(--paper);}
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="filed-section">
       <div class="card-hdr" onclick="toggleSection('sec-signed')" style="cursor:pointer;user-select:none">
         <div>
           <div class="card-title">1696 Filed <span id="chev-signed" class="chev">▼</span></div>
@@ -468,6 +468,13 @@ var SIGNED_TAG_FOR = {
 function getFamilyIds(pubId){
   return PUBLISHER_FAMILIES[pubId] || [pubId];
 }
+// patch 418: CPA-lead logins. Paid per accepted, approved lead (no calls line):
+// box 2 becomes "Accepted", header CPA / payout and the weekly payout count
+// billable leads at the publisher's own payout rate, never buyer revenue.
+var CPA_MODE_IDS = ['KRW-JOSHUA-SSDICPA'];
+function isCpaMode(){ return !!S && CPA_MODE_IDS.indexOf(String(S.pub_id || '').toUpperCase()) !== -1; }
+function cpaRate(){ var r = parseFloat(S && S.payout_rate); return r > 0 ? r : 200; }
+function isAcceptedLead(l){ var s = String(l.buyer_status || '').toLowerCase(); return l.billable === true || s === 'accepted'; }
 var DATE_FROM = null; // shared custom date range, applies to both 1696 and Signed sections
 var DATE_TO = null;
 var BILLABLE_ONLY = false; // shared billable-only filter, applies to both 1696 and Signed sections
@@ -478,7 +485,9 @@ var CALLS_CURRENT = [];     // same, for calls
 var JSIGNED_CURRENT = [];   // same, for the genuinely separate Signed line (only populated for logins that have one)
 
 function renderWeeklyPayout(){
-  var calls = (KPI_CALLS_DATA || []).filter(function(c){ return c.billable === true; });
+  var calls = isCpaMode()
+    ? (KPI_LEADS_DATA || []).filter(function(l){ return l.billable === true; }).map(function(l){ return { received_at: l.received_at, payout_amount: cpaRate() }; })
+    : (KPI_CALLS_DATA || []).filter(function(c){ return c.billable === true; });
   var card = document.getElementById('wk-card'), body = document.getElementById('wk-body');
   if (!card || !body) return;
   var d0 = function(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
@@ -532,6 +541,18 @@ function updateCombinedKPIs(){
   // CPA line removed in v22, so a billable flag on a posting no longer has a
   // section to live in and must not be added up here either - that was the
   // 15 / $3,600 vs 14 / $3,100 mismatch (Kyler, Sep 16).
+  if (isCpaMode()) {
+    // CPA-lead line: leads are the product, so the header counts billable leads at the payout rate
+    document.getElementById('k-bill').textContent     = billableLeads.length;
+    document.getElementById('k-bill-sub').textContent = rangeLabel;
+    document.getElementById('k-pay').textContent      = '$' + (billableLeads.length * cpaRate()).toFixed(2);
+    document.getElementById('k-pay-sub').textContent  = rangeLabel;
+    var acc = leads.filter(isAcceptedLead), bl = leads.filter(function(l){ return l.billable === true; });
+    document.getElementById('signed-total').textContent = acc.length;
+    document.getElementById('signed-cpa').textContent   = bl.length + ' confirmed billable · $' + (bl.length * cpaRate()).toFixed(2);
+    updatePerformanceSummary();
+    return;
+  }
   document.getElementById('k-bill').textContent     = billableCalls.length;
   document.getElementById('k-bill-sub').textContent = rangeLabel;
   var totalPayout = billableCalls.reduce(function(s,c){ return s + parseFloat(c.payout_amount||0); }, 0);
@@ -654,7 +675,7 @@ function doLogin(){
   .then(function(r){ return r.json(); })
   .then(function(d){
     if (d.ok) {
-      S = { pub_id: d.pub_id || pid, name: d.name || pid, campaign: d.campaign || 'SSDI', did: d.did || null };
+      S = { pub_id: d.pub_id || pid, name: d.name || pid, campaign: d.campaign || 'SSDI', did: d.did || null, payout_rate: d.payout_rate || null };
     } else {
       errEl.textContent = 'Publisher ID not found. Please check and try again.';
       errEl.style.display = ''; btn.textContent = 'Sign In'; btn.disabled = false; return;
@@ -688,6 +709,11 @@ function showPortal(){
   document.getElementById('jsigned-box').style.display = showSigned ? '' : 'none';
   document.getElementById('jsigned-section').style.display = showSigned ? '' : 'none';
   document.getElementById('kpi-boxes-grid').style.gridTemplateColumns = showSigned ? '1fr 1fr 1fr' : '1fr 1fr';
+  var cpa = isCpaMode();
+  document.getElementById('filed-section').style.display = cpa ? 'none' : '';
+  document.getElementById('box2-label').textContent = cpa ? 'Accepted' : '1696 Filed';
+  document.getElementById('box2-sub').textContent   = cpa ? 'leads accepted' : 'connected calls';
+  if (cpa) { document.getElementById('tb-camp').textContent = 'SSDI CPA'; document.getElementById('sec-1696').style.display = ''; var ch = document.getElementById('chev-1696'); if (ch) ch.textContent = '▼'; }
   setTimeout(loadCalls, 100);
   setTimeout(loadLeads, 100);
   setTimeout(loadMvaTransfers, 100);
@@ -730,7 +756,7 @@ function loadCalls(){
     var filedOnlyCalls = allCalls.filter(function(c){
       return c.publisher_sub === (FILED_TAG_FOR[S.pub_id] || S.pub_id) && (getDurationSeconds(c) > 0 || c.billable === true);
     });
-    document.getElementById('signed-total').textContent = filedOnlyCalls.length;
+    if (!isCpaMode()) document.getElementById('signed-total').textContent = filedOnlyCalls.length;
     var signedBillable = filedOnlyCalls.filter(function(c){ return c.billable; });
     var signedRevenue = signedBillable.reduce(function(s,c){ return s + parseFloat(c.payout_amount||0); }, 0);
     document.getElementById('signed-cpa').textContent = signedBillable.length + ' confirmed billable · $' + signedRevenue.toFixed(2);
@@ -1141,7 +1167,7 @@ function renderLeadsTable(){
     // genuinely approved lead always shows green even if its buyer_status
     // text still just says "Ping Accepted" (Kyler, Sep 1).
     var badge = l.billable === true
-      ? '<span class="badge b-cpa">✓ Billable — $' + parseFloat(l.revenue||0).toFixed(2) + '</span>'
+      ? '<span class="badge b-cpa">✓ Billable — $' + (isCpaMode() ? cpaRate() : parseFloat(l.revenue||0)).toFixed(2) + '</span>'
       : sl === 'accepted' || sl === 'signed'
       ? '<span class="badge b-cpa">✓ ' + statusLabel + '</span>'
       : sl === 'rejected' || sl === 'buyer_rejected'
@@ -1311,7 +1337,7 @@ function openSettings(){ document.getElementById('settings-modal').classList.add
 function closeSettings(){ document.getElementById('settings-modal').classList.remove('open'); }
 // patch 322: MVA Transfers box. Reads Josh's standalone KRW-JOSHUA-MVA line only,
 // so it never mixes with the SSDI sections. Shown only for Josh's logins.
-var JOSH_MVA_IDS = ['SSDI-AZ-1696','SSDI-SLC-1696','KRW-JOSHUA-SIGNED','KRW-JOSHUA-CKX'];
+var JOSH_MVA_IDS = ['SSDI-AZ-1696','SSDI-SLC-1696','KRW-JOSHUA-SIGNED','KRW-JOSHUA-CKX','KRW-JOSHUA-SSDICPA'];
 function loadMvaTransfers(){
   if (!S) return;
   var pid = String(S.pub_id || '').toUpperCase();
