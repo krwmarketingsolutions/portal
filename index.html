@@ -2300,7 +2300,7 @@
       <div class="header-bar">
         <div class="header-bar-left">
           <h2>SSDI</h2>
-          <p>Approvals first. Nothing is paid or shown to a publisher until you approve it here.</p>
+          <p>Calls and postings first, money below. Nothing is paid or shown to a publisher until you approve it.</p>
         </div>
         <div class="header-bar-right">
           <span class="lx-live" id="ss-live"><i></i><span id="ss-live-txt">Connecting</span></span>
@@ -2309,6 +2309,35 @@
       </div>
 
       <div class="lx-body">
+
+        <!-- ACTIVITY -->
+        <div class="lx-section">
+          <div class="lx-sechead"><h3>Activity</h3>
+            <div class="lx-seg" id="ss-actwin"><button data-v="1" onclick="ssSetWin(1)">Today</button><button data-v="7" aria-pressed="true" onclick="ssSetWin(7)">7 days</button><button data-v="30" onclick="ssSetWin(30)">30 days</button></div>
+          </div>
+          <p class="lx-lede">Posts, calls and approved money are counted separately. Josh's SSDI CPA line is the only SSDI line connected here.</p>
+          <div class="ss-act" id="ss-act"></div>
+        </div>
+
+        <!-- CALL LOG -->
+        <div class="lx-section">
+          <div class="lx-sechead"><h3 id="ss-logtitle">Postings</h3>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+              <div class="lx-seg" id="ss-view"><button data-v="post" aria-pressed="true" onclick="setBillablesView('post')">Postings</button><button data-v="cpa" onclick="setBillablesView('cpa')">Calls</button></div>
+              <div class="lx-seg" id="ss-pubseg"></div>
+            </div>
+          </div>
+          <div class="lx-tools">
+            <input class="lx-search" id="ss-search" type="search" placeholder="Search name, phone, caller ID" oninput="ssRenderLog()">
+            <div class="lx-meta"><span id="ss-logcount">—</span></div>
+          </div>
+          <div class="lx-tablewrap" style="max-height:560px" id="calls-feed-wrap">
+            <table class="lx-tbl" id="ss-logtbl">
+              <thead><tr id="ss-loghead"></tr></thead>
+              <tbody id="calls-feed-body"></tbody>
+            </table>
+          </div>
+        </div>
 
         <!-- APPROVALS -->
         <div class="lx-section ss-hero">
@@ -2338,35 +2367,6 @@
               <summary><span>Held</span><b id="ss-held-sum"></b></summary>
               <div class="lx-mini" id="bq-held-list"></div>
             </details>
-          </div>
-        </div>
-
-        <!-- ACTIVITY -->
-        <div class="lx-section">
-          <div class="lx-sechead"><h3>Activity</h3>
-            <div class="lx-seg" id="ss-actwin"><button data-v="1" onclick="ssSetWin(1)">Today</button><button data-v="7" aria-pressed="true" onclick="ssSetWin(7)">7 days</button><button data-v="30" onclick="ssSetWin(30)">30 days</button></div>
-          </div>
-          <p class="lx-lede">Three different things happen on this line and they used to be added together. They're kept apart now.</p>
-          <div class="ss-act" id="ss-act"></div>
-        </div>
-
-        <!-- CALL LOG -->
-        <div class="lx-section">
-          <div class="lx-sechead"><h3 id="ss-logtitle">Calls</h3>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-              <div class="lx-seg" id="ss-view"><button data-v="cpa" aria-pressed="true" onclick="setBillablesView('cpa')">Calls</button><button data-v="cpq" onclick="setBillablesView('cpq')">CPQ leads</button></div>
-              <div class="lx-seg" id="ss-pubseg"></div>
-            </div>
-          </div>
-          <div class="lx-tools">
-            <input class="lx-search" id="ss-search" type="search" placeholder="Search caller, ID, publisher" oninput="ssRenderLog()">
-            <div class="lx-meta"><span id="ss-logcount">—</span></div>
-          </div>
-          <div class="lx-tablewrap" style="max-height:560px" id="calls-feed-wrap">
-            <table class="lx-tbl" id="ss-logtbl">
-              <thead><tr id="ss-loghead"></tr></thead>
-              <tbody id="calls-feed-body"></tbody>
-            </table>
           </div>
         </div>
 
@@ -3663,7 +3663,7 @@ SELECT required_fields FROM campaigns WHERE slug = 'SLUG';</pre>
    A home-screen app on iOS can sit on a cached copy of this file for a long
    time. version.txt is fetched with no-store so it is always the real one;
    if it does not match the build running here, reload once. */
-var KRW_BUILD = '20261201-085000';
+var KRW_BUILD = '20261202-121500';
 /* The Funnel tab always opens a fresh copy of the page (it has no auto-update of its own). */
 (function(){ try{ var f=document.getElementById('nav-funnel'); if(!f) return;
   var fresh=function(){ f.href='https://krwmarketingsolutions.github.io/portal/funnel.html?t='+Date.now(); };
@@ -12334,10 +12334,15 @@ if(document.getElementById('page-home')&&document.getElementById('page-home').st
 // ══════════════════════════════════════════════════
 //  SSDI PAGE (v153) — overrides the Calls-tab functions
 // ══════════════════════════════════════════════════
-var SS = { queue:[], calls:[], posts:[], cpq:[], win:7, pub:'', view:'cpa', prev:{}, timer:null, loading:false };
-var SS_POST_PUBS = ['SSDI-AZ-1696','SSDI-SLC-1696','KRW-JOHNG-SSDI','KRW-SSDI-2026-4QM'];
-var SS_LOG_PUBS  = ['SSDI-AZ-1696','SSDI-SLC-1696','KRW-JOSHUA-SIGNED','SSDI-1696-UNATTRIBUTED'];
-function ssPubName(id){ var p=(callsPublishers||[]).find(function(x){return x.pub_id===id;}); return p?p.name:({'SSDI-1696-UNATTRIBUTED':'Unattributed 1696','KRW-JOSHUA-SIGNED':'Joshua x Fields Law'}[id]||id||'—'); }
+var SS = { queue:[], calls:[], posts:[], cpq:[], win:7, pub:'', view:'post', prev:{}, timer:null, loading:false, hidden:0 };
+// patch: Kyler, Dec 2 - every SSDI line except Josh's new SSDI CPA line is disconnected from this page.
+// Nothing is deleted or switched off: publishers, portals and leads keep working. To reconnect one, add its pub_id below.
+var SS_ONLY_PUB = 'KRW-JOSHUA-SSDICPA';
+var SS_POST_PUBS = [SS_ONLY_PUB];
+var SS_LOG_PUBS  = [SS_ONLY_PUB];
+function ssKeepItem(i){ return !!i && (i.publisher_sub===SS_ONLY_PUB); }
+function ssQueueFilter(items){ var all=(items||[]).filter(function(i){ return !i.lead_id || (i.vertical||'').toUpperCase()==='SSDI'; }); var keep=all.filter(ssKeepItem); SS.hidden=all.filter(function(i){ return i.status==='pending' && !ssKeepItem(i); }).length; return keep; }
+function ssPubName(id){ var p=(callsPublishers||[]).find(function(x){return x.pub_id===id;}); return p?p.name:({'KRW-JOSHUA-SSDICPA':'Joshua Duran'}[id]||id||'—'); }
 function ssMoney(n){ return '$'+Math.round(n).toLocaleString(); }
 function ssT(x){ var t=x.received_at||x.call_date||x.call_datetime; return t?new Date(t).getTime():0; }
 function ssSetLive(s,t){ var el=document.getElementById('ss-live'),x=document.getElementById('ss-live-txt'); if(!el) return; el.className='lx-live'+(s?' '+s:''); if(x) x.textContent=t; }
@@ -12363,13 +12368,13 @@ async function ssFetchAll(){
     Promise.all(SS_POST_PUBS.map(function(p){ return fetch(REV_API_URL+'/leads/feed?pub='+encodeURIComponent(p)+'&days='+days+'&limit=5000',H).then(function(r){return r.json();}).catch(function(){return {ok:false};}); }))
   ];
   var res=await Promise.allSettled(jobs); var ok=0;
-  if(res[0].status==='fulfilled'&&res[0].value.ok){ SS.queue=(res[0].value.items||[]).filter(function(i){ return !i.lead_id || (i.vertical||'').toUpperCase()==='SSDI'; }); ok++; }
-  if(res[1].status==='fulfilled'&&res[1].value.ok){ SS.calls=res[1].value.calls||[]; ok++; }
+  if(res[0].status==='fulfilled'&&res[0].value.ok){ SS.queue=ssQueueFilter(res[0].value.items); ok++; }
+  if(res[1].status==='fulfilled'&&res[1].value.ok){ SS.calls=(res[1].value.calls||[]).filter(ssKeepItem); ok++; }
   if(res[2].status==='fulfilled'){ SS.posts=[]; res[2].value.forEach(function(d){ if(d&&d.ok) SS.posts=SS.posts.concat(d.leads||[]); }); ok++; }
   ssSetLive(ok===3?'on':ok?'on':'err', ok===3?'Live':ok?'Live, partial':'Feed error');
   ssRenderPubSeg(); ssRenderQueue(); ssRenderActivity(); ssRenderLog();
 }
-async function fetchBillableQueue(){ try{ var r=await fetch(REV_API_URL+'/billable-queue',{headers:{'x-api-key':REV_API_KEY}}); var d=await r.json(); if(d.ok){ SS.queue=(d.items||[]).filter(function(i){ return !i.lead_id || (i.vertical||'').toUpperCase()==='SSDI'; }); ssRenderQueue(); ssRenderActivity(); } }catch(e){} }
+async function fetchBillableQueue(){ try{ var r=await fetch(REV_API_URL+'/billable-queue',{headers:{'x-api-key':REV_API_KEY}}); var d=await r.json(); if(d.ok){ SS.queue=ssQueueFilter(d.items); ssRenderQueue(); ssRenderActivity(); } }catch(e){} }
 function fetchCallsKPIs(){ }           // replaced by the Activity section
 function loadDidPills(){ }             // replaced by the publisher segment
 function fetchCallsFeed(){ ssFetchAll(); }
@@ -12393,7 +12398,7 @@ function bqRangeLabel(){
 }
 function clearBqDateRange(){ bqPreset('all'); }
 function setDidFilter(p){ SS.pub=p||''; ssRenderPubSeg(); ssRenderLog(); }
-function setBillablesView(v){ SS.view=v; document.querySelectorAll('#ss-view button').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.v===v); }); if(v==='cpq'&&!SS.cpq.length) ssFetchCPQ(); else ssRenderLog(); }
+function setBillablesView(v){ SS.view=v; document.querySelectorAll('#ss-view button').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.v===v); }); ssRenderLog(); }
 async function ssFetchCPQ(){ try{ var r=await fetch(REV_API_URL+'/leads/feed?pub=KRW-JOHNG-SSDI&days=30&limit=5000',{headers:{'x-api-key':REV_API_KEY}}); var d=await r.json(); SS.cpq=d.ok?(d.leads||[]):[]; }catch(e){ SS.cpq=[]; } ssRenderLog(); }
 function ssSetWin(d){ SS.win=d; document.querySelectorAll('#ss-actwin button').forEach(function(b){ b.setAttribute('aria-pressed',String(d)===b.dataset.v); }); ssRenderActivity(); ssRenderLog(); }
 function ssRange(){ var e=Date.now(), s; if(SS.win===1){ var d=new Date(); d.setHours(0,0,0,0); s=d.getTime(); } else s=e-SS.win*86400000; return [s,e+1]; }
@@ -12418,7 +12423,7 @@ function ssRenderQueue(){
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ document.querySelectorAll('.ss-big .bar i').forEach(function(b){ b.style.width=b.dataset.w+'%'; }); }); });
   // pending cards
   var host=document.getElementById('bq-pending-list'), sub=document.getElementById('ss-pending-sub'), all_btn=document.getElementById('ss-approveall');
-  if(sub) sub.textContent=pending.length?pending.length+' item'+(pending.length>1?'s':'')+', '+ssMoney(pendSum)+'. Approve marks it billable and shows the payout on the publisher\'s portal. Hold keeps it private.':'Nothing waiting. New billables land here from Ringfuel postbacks and the AZ signed sheet.';
+  if(sub) sub.textContent=pending.length?pending.length+' item'+(pending.length>1?'s':'')+', '+ssMoney(pendSum)+'. Approve marks it billable and shows the payout on the publisher\'s portal. Hold keeps it private.'+(SS.hidden?' ('+SS.hidden+' older item'+(SS.hidden>1?'s':'')+' from disconnected lines hidden.)':''):'Nothing waiting for the SSDI CPA line.'+(SS.hidden?' ('+SS.hidden+' older item'+(SS.hidden>1?'s':'')+' from disconnected lines still sit in the queue, hidden here.)':'');
   if(all_btn){ all_btn.style.display=pending.length>1?'':'none'; all_btn.textContent='Approve all '+pending.length+' ('+ssMoney(pendSum)+')'; }
   host.innerHTML=pending.length?pending.map(function(i){
     var name=((i.first_name||'')+' '+(i.last_name||'')).trim();
@@ -12469,8 +12474,8 @@ function ssRenderActivity(){
   var apprSum=appr.reduce(function(s,i){return s+(parseFloat(i.amount)||0);},0), win=SS.win===1?'today':'in the last '+SS.win+' days';
   var dupN=calls.reduce(function(s,c){return s+((c.dup||1)-1);},0);
   host.innerHTML=
-    '<div class="ss-actcard"><h4>Posts received</h4><div class="what">Lead submissions publishers posted to the API. A post is a form or ping, not a phone call, and it earns nothing on its own.</div><div class="n">'+posts.length+'<small>'+win+'</small></div><div class="by">'+by(posts,'publisher_sub')+'</div></div>'+
-    '<div class="ss-actcard calls"><h4>Calls connected</h4><div class="what">Real phone calls that hit the DID, reported back by Ringfuel and Trackdrive when the call ends.</div><div class="n">'+calls.length+'<small>'+win+(dupN?', '+dupN+' duplicate report'+(dupN>1?'s':'')+' collapsed':'')+'</small></div><div class="by">'+by(calls,'publisher_sub')+'</div></div>'+
+    '<div class="ss-actcard"><h4>Posts received</h4><div class="what">Leads Josh posted to the SSDI CPA line. A post earns nothing until it is accepted and you approve it.</div><div class="n">'+posts.length+'<small>'+win+'</small></div><div class="by">'+by(posts,'publisher_sub')+'</div></div>'+
+    '<div class="ss-actcard calls"><h4>Calls connected</h4><div class="what">Real phone calls reported back by a call platform. The SSDI CPA line is posts only, so this stays at zero.</div><div class="n">'+calls.length+'<small>'+win+(dupN?', '+dupN+' duplicate report'+(dupN>1?'s':'')+' collapsed':'')+'</small></div><div class="by">'+by(calls,'publisher_sub')+'</div></div>'+
     '<div class="ss-actcard bill"><h4>Billables approved</h4><div class="what">Only what you approved above. This is the payout figure; nothing else on this page is money.</div><div class="n">'+ssMoney(apprSum)+'<small>'+appr.length+' approved '+win+'</small></div><div class="by">'+by(appr,'publisher_sub')+'</div></div>';
 }
 
@@ -12483,6 +12488,15 @@ function ssRenderPubSeg(){
 function ssRenderLog(){
   var tbody=document.getElementById('calls-feed-body'), head=document.getElementById('ss-loghead'), title=document.getElementById('ss-logtitle'), cnt=document.getElementById('ss-logcount'); if(!tbody) return;
   var q=((document.getElementById('ss-search')||{}).value||'').trim().toLowerCase(), r=ssRange();
+  if(SS.view==='post'){
+    if(title) title.textContent='Postings';
+    head.innerHTML='<th>Received</th><th>Lead</th><th>Phone</th><th>State</th><th>Result</th><th>Status</th><th>Billable</th>';
+    var prows=SS.posts.filter(function(l){ return ssT(l)>=r[0]&&ssT(l)<r[1]; }).filter(function(l){ return !q||[l.first_name,l.last_name,l.phone,l.state].join(' ').toLowerCase().indexOf(q)>-1; }).sort(function(a,b){return ssT(b)-ssT(a);});
+    if(cnt) cnt.textContent=prows.length+' post'+(prows.length!==1?'s':'');
+    tbody.innerHTML=prows.length?prows.map(function(l){ var t=ssT(l), bs=String(l.buyer_status||''), ok=/accept/i.test(bs)||l.status==='forwarded', bad=/reject|not delivered/i.test(bs)||l.status==='rejected'||l.status==='buyer_rejected'||l.status==='error'; var bill=(l.billable===true||l.billable==='t'||l.billable==='true');
+      return '<tr><td class="num"><span class="big">'+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</span><span class="sm">'+new Date(t).toLocaleDateString([],{month:'short',day:'numeric'})+'</span></td><td><span class="big">'+lxEsc([l.first_name,l.last_name].filter(Boolean).join(' ')||'—')+'</span></td><td>'+lxEsc(l.phone||'—')+'</td><td>'+lxEsc(l.state||'—')+'</td><td><span class="lx-pill '+(ok?'forwarded':'received')+'">'+(ok?'Accepted':bad?'Not accepted':'Received')+'</span></td><td>'+lxEsc(bs||l.status||'—')+'</td><td>'+(bill?'<span class="lx-pill forwarded">Billable</span>':'—')+'</td></tr>'; }).join(''):'<tr><td colspan="7" class="lx-empty">No postings in this window yet.</td></tr>';
+    return;
+  }
   if(SS.view==='cpq'){
     if(title) title.textContent='CPQ leads (John-G)';
     head.innerHTML='<th>Received</th><th>Lead</th><th>Phone</th><th>Buyer status</th><th>Publisher</th><th>Ping</th><th>Payout</th>';
