@@ -48,7 +48,7 @@
   .search{flex:1;min-width:200px;background:#fff;border:1px solid var(--line-2);border-radius:3px;padding:7px 10px;font-size:14px}
   .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--sans);font-size:12px;color:var(--ink-3);margin:0 2px 8px}
   .tablebox{background:var(--white);border:1px solid var(--line);overflow-x:auto}
-  table{border-collapse:collapse;width:100%;min-width:1040px}
+  table{border-collapse:collapse;width:100%;min-width:1300px}
   th{font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);background:var(--paper-2);position:sticky;top:0;white-space:nowrap}
   td{padding:9px 12px;border-bottom:1px solid var(--paper-2);vertical-align:top;font-size:14px}
   tr:last-child td{border-bottom:0}
@@ -66,6 +66,11 @@
   .err{background:var(--red-soft);color:var(--red);border:1px solid var(--red);padding:10px 14px;margin-bottom:14px;font-family:var(--sans);font-size:13px;display:none}
   .legend{font-family:var(--sans);font-size:11.5px;color:var(--ink-3);margin-top:14px;line-height:1.6}
   a.rec{font-family:var(--sans);font-size:12px;color:var(--blue)}
+  td.sum{min-width:260px;max-width:420px}
+  .summary{font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere}
+  details.tx{margin-top:6px;font-family:var(--sans);font-size:12px}
+  details.tx summary{cursor:pointer;color:var(--blue)}
+  details.tx div{margin-top:6px;white-space:pre-wrap;max-height:260px;overflow:auto;background:var(--paper);border:1px solid var(--line);padding:8px 10px;font-size:12.5px;line-height:1.5;color:var(--ink)}
   #login{position:fixed;inset:0;z-index:99;background:var(--paper);display:none;align-items:center;justify-content:center}
   #login form{background:var(--white);border:1px solid var(--line);border-top:3px solid var(--green);padding:34px 38px;width:380px;max-width:92vw}
   #login h2{font-size:24px;font-weight:600;margin:10px 0 6px}
@@ -102,7 +107,7 @@
   </div>
   <div class="meta"><span id="count"></span><span>Retreaver posts each call here the moment it ends. Converted calls go to your billable approvals.</span></div>
   <div class="tablebox"><table><thead><tr>
-    <th>Time</th><th>Caller</th><th>Name</th><th>State</th><th>Publisher</th><th>Buyer</th><th>Result</th><th>Talk time</th><th>Payout</th><th>Billing</th><th>Recording</th>
+    <th>Time</th><th>Caller</th><th>Name</th><th>State</th><th>Publisher</th><th>Buyer</th><th>Result</th><th>Talk time</th><th>Payout</th><th>Billing</th><th>Recording</th><th>AI summary</th>
   </tr></thead><tbody id="rows"></tbody></table></div>
   <p class="legend">Result: <b>Converted</b> = the buyer flagged the call as a sale. <b>Connected</b> = the call reached the buyer with talk time. <b>Missed</b> = no talk time. Test calls are hidden unless you turn them on. Billing shows the call's place in the approval queue.</p>
 </div>
@@ -145,7 +150,7 @@
     if(!token){ showLogin(''); return; }
     $('stamp').textContent = 'Loading…'; $('err').style.display='none'; $('refresh').disabled = true;
     api('/calls/transfers?days=' + S.range + (S.tests ? '&tests=1' : '')).then(function(j){
-      S.calls = (j.calls || []).map(function(c){ c._kind = kindOf(c); c._hay = [c.caller_id, c.caller_name, c.email, c.incident_state, c.caller_state, c.publisher_sub, c.buyer_name, c.call_id, c.id].join(' ').toLowerCase(); return c; });
+      S.calls = (j.calls || []).map(function(c){ c._kind = kindOf(c); c._hay = [c.caller_id, c.caller_name, c.email, c.incident_state, c.caller_state, c.publisher_sub, c.buyer_name, c.call_id, c.id, c.summary].join(' ').toLowerCase(); return c; });
       $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}) + ' · last ' + S.range + ' days';
       fillPubs(); render();
     }).catch(function(e){ if(e.message !== 'auth'){ $('err').textContent = 'Could not load calls: ' + e.message; $('err').style.display='block'; $('stamp').textContent='Not loaded'; } })
@@ -181,7 +186,7 @@
     var avg = conn.length ? Math.round(conn.reduce(function(s,c){ return s + (parseInt(c.call_duration,10)||0); },0)/conn.length) : 0;
     $('k-avg').textContent = avg ? fmtDur(avg) : '–';
     $('count').textContent = rows.length + ' call' + (rows.length===1?'':'s') + (rows.length !== S.calls.length ? ' of ' + S.calls.length : '');
-    if(!rows.length){ $('rows').innerHTML = '<tr><td colspan="11" class="empty">' + (S.calls.length ? 'Nothing matches these filters.' : 'No transfer calls in this range yet. Retreaver posts each call here when it ends.') + '</td></tr>'; return; }
+    if(!rows.length){ $('rows').innerHTML = '<tr><td colspan="12" class="empty">' + (S.calls.length ? 'Nothing matches these filters.' : 'No transfer calls in this range yet. Retreaver posts each call here when it ends.') + '</td></tr>'; return; }
     $('rows').innerHTML = rows.map(function(c){
       var k = c._kind;
       var res = k==='test' ? '<span class="pill p-test">Test</span>' : k==='conv' ? '<span class="pill p-conv">Converted</span>' : k==='conn' ? '<span class="pill p-conn">Connected</span>' : '<span class="pill p-miss">Missed</span>';
@@ -198,7 +203,8 @@
         '<td>'+res+(c.call_status && k!=='conv' ? '<div class="dim">'+esc(c.call_status)+'</div>' : '')+'</td>' +
         '<td class="nowrap num">'+fmtDur(c.call_duration)+(c.billable_duration ? '<div class="dim">'+fmtDur(c.billable_duration)+' billable</div>' : '')+'</td>' +
         '<td class="num">'+money(c.payout_amount)+'</td>' +
-        '<td>'+bill+'</td><td>'+rec+'</td></tr>';
+        '<td>'+bill+'</td><td>'+rec+'</td>' +
+        '<td class="sum">'+(c.summary ? '<div class="summary">'+esc(c.summary)+'</div>' : '<span class="dim">'+(c.transcript ? '' : 'Not ready')+'</span>')+(c.transcript ? '<details class="tx"><summary>Transcript</summary><div>'+esc(c.transcript)+'</div></details>' : '')+'</td></tr>';
     }).join('');
   }
   $('q').addEventListener('input', function(){ S.q = this.value.trim(); render(); });
