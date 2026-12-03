@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MVA Transfers · KRW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3EEE3; --paper-2:#EAE3D3; --white:#FBF8F1;
+    --ink:#1E2A22; --ink-2:#4E5A52; --ink-3:#8A9089;
+    --green:#1F4D36; --green-2:#2E6B4B; --green-soft:#D9E4DB;
+    --brown:#8C6A44; --brown-soft:#E7D9C5;
+    --red:#8E3B2F; --red-soft:#EDD3CC;
+    --blue:#2F5573; --blue-soft:#D6E1EA;
+    --line:#CFC5B0; --line-2:#B9AE95;
+    --sans:'Helvetica Neue',Arial,sans-serif;
+    --serif:'Source Serif 4',Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:15px;line-height:1.45}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{max-width:1320px;margin:0 auto;padding:22px 24px 60px}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--green);padding-bottom:14px;margin-bottom:20px}
+  .brand{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--green)}
+  h1{font-size:28px;font-weight:600;margin:2px 0 0;letter-spacing:-.01em}
+  .sub{font-family:var(--sans);font-size:12px;color:var(--ink-3);margin-top:4px}
+  .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{font-family:var(--sans);font-size:12.5px;background:var(--white);border:1px solid var(--line-2);border-radius:3px;padding:7px 12px;cursor:pointer;text-decoration:none;color:var(--ink)}
+  .btn:hover{border-color:var(--green);color:var(--green)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .card{background:var(--white);border:1px solid var(--line);border-top:3px solid var(--line-2);padding:14px 16px 12px}
+  .card h3{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--ink-2)}
+  .card .big{display:flex;align-items:baseline;gap:8px}
+  .card .big b{font-size:30px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+  .card .big span{font-family:var(--sans);font-size:12px;color:var(--ink-3)}
+  .card.g{border-top-color:var(--green)} .card.b{border-top-color:var(--blue)} .card.br{border-top-color:var(--brown)}
+  .filters{background:var(--white);border:1px solid var(--line);padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+  .frow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .flabel{font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);width:92px;flex:none}
+  .chip{font-family:var(--sans);font-size:12.5px;background:transparent;border:1px solid var(--line);border-radius:20px;padding:4px 11px;cursor:pointer;color:var(--ink-2);white-space:nowrap}
+  .chip:hover{border-color:var(--green-2);color:var(--green)}
+  .chip.on{background:var(--green);border-color:var(--green);color:var(--paper)}
+  .search{flex:1;min-width:200px;background:#fff;border:1px solid var(--line-2);border-radius:3px;padding:7px 10px;font-size:14px}
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--sans);font-size:12px;color:var(--ink-3);margin:0 2px 8px}
+  .tablebox{background:var(--white);border:1px solid var(--line);overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:1040px}
+  th{font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);background:var(--paper-2);position:sticky;top:0;white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--paper-2);vertical-align:top;font-size:14px}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:#F7F2E7}
+  tr.test td{opacity:.55}
+  .nowrap{white-space:nowrap} .num{font-variant-numeric:tabular-nums}
+  .dim{color:var(--ink-3);font-family:var(--sans);font-size:11.5px}
+  .name{font-weight:600}
+  .pill{font-family:var(--sans);font-size:11.5px;font-weight:700;border-radius:3px;padding:3px 8px;white-space:nowrap;display:inline-block}
+  .p-conv{background:var(--green);color:var(--paper)} .p-conn{background:var(--blue-soft);color:var(--blue)}
+  .p-miss{background:var(--paper-2);color:var(--ink-2)} .p-test{background:transparent;color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line)}
+  .p-pending{background:var(--brown-soft);color:#5E4322} .p-approved{background:var(--green-soft);color:var(--green)} .p-paid{background:var(--green);color:var(--paper)}
+  .buyer{font-family:var(--sans);font-size:12.5px;font-weight:700;color:var(--green)}
+  .empty{padding:40px 16px;text-align:center;color:var(--ink-2)}
+  .err{background:var(--red-soft);color:var(--red);border:1px solid var(--red);padding:10px 14px;margin-bottom:14px;font-family:var(--sans);font-size:13px;display:none}
+  .legend{font-family:var(--sans);font-size:11.5px;color:var(--ink-3);margin-top:14px;line-height:1.6}
+  a.rec{font-family:var(--sans);font-size:12px;color:var(--blue)}
+  #login{position:fixed;inset:0;z-index:99;background:var(--paper);display:none;align-items:center;justify-content:center}
+  #login form{background:var(--white);border:1px solid var(--line);border-top:3px solid var(--green);padding:34px 38px;width:380px;max-width:92vw}
+  #login h2{font-size:24px;font-weight:600;margin:10px 0 6px}
+  #login p{font-size:14px;color:var(--ink-2);margin:0 0 18px}
+  #login input{width:100%;padding:9px 11px;border:1px solid var(--line-2);border-radius:3px;background:#fff;margin-bottom:12px}
+  #login button{width:100%;background:var(--green);color:var(--paper);border:0;border-radius:3px;padding:9px 16px;cursor:pointer}
+  #login-msg{font-size:13.5px;color:var(--red);margin-top:12px;min-height:18px}
+  .embed .brand-line,.embed .standalone{display:none}
+  .embed .wrap{padding-top:18px}
+  @media (max-width:980px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:560px){ .wrap{padding:16px 16px 48px} h1{font-size:23px} .cards{grid-template-columns:1fr} .flabel{width:100%} }
+</style>
+</head>
+<body>
+<div id="login"><form id="login-form"><div class="brand">KRW MARKETING SOLUTIONS</div><h2>MVA Transfers</h2><p>Sign in with the dashboard password.</p><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button type="submit">Sign in</button><div id="login-msg"></div></form></div>
+<div class="wrap">
+  <header class="top">
+    <div><div class="brand brand-line">KRW MARKETING SOLUTIONS</div><h1>MVA Transfers</h1><div class="sub" id="stamp">Loading…</div></div>
+    <div class="top-actions"><button class="btn" id="refresh">Refresh</button><button class="btn standalone" id="signout">Sign out</button></div>
+  </header>
+  <div class="err" id="err"></div>
+  <div class="cards">
+    <div class="card"><h3>Calls in</h3><div class="big"><b id="k-calls">–</b><span>hit the transfer line</span></div></div>
+    <div class="card b"><h3>Connected</h3><div class="big"><b id="k-conn">–</b><span id="k-conn-sub">talk time over 0s</span></div></div>
+    <div class="card g"><h3>Converted</h3><div class="big"><b id="k-conv">–</b><span id="k-conv-sub">buyer accepted</span></div></div>
+    <div class="card br"><h3>Awaiting approval</h3><div class="big"><b id="k-pend">–</b><span>billables to approve</span></div></div>
+    <div class="card"><h3>Avg talk time</h3><div class="big"><b id="k-avg">–</b><span>connected calls</span></div></div>
+  </div>
+  <div class="filters">
+    <div class="frow"><span class="flabel">Range</span><span id="ranges"></span></div>
+    <div class="frow"><span class="flabel">Show</span><span id="kinds"></span></div>
+    <div class="frow"><span class="flabel">Publisher</span><span id="pubs"></span></div>
+    <div class="frow"><span class="flabel">Search</span><input class="search" id="q" placeholder="Caller, name, email, state, call id"></div>
+  </div>
+  <div class="meta"><span id="count"></span><span>Retreaver posts each call here the moment it ends. Converted calls go to your billable approvals.</span></div>
+  <div class="tablebox"><table><thead><tr>
+    <th>Time</th><th>Caller</th><th>Name</th><th>State</th><th>Publisher</th><th>Buyer</th><th>Result</th><th>Talk time</th><th>Payout</th><th>Billing</th><th>Recording</th>
+  </tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="legend">Result: <b>Converted</b> = the buyer flagged the call as a sale. <b>Connected</b> = the call reached the buyer with talk time. <b>Missed</b> = no talk time. Test calls are hidden unless you turn them on. Billing shows the call's place in the approval queue.</p>
+</div>
+<script>
+(function(){
+  'use strict';
+  var EMBED = false; try { EMBED = window.self !== window.top; } catch (e) { EMBED = true; }
+  if (EMBED || /[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');
+  var API = 'https://krw-backend-production.up.railway.app';
+  var RANGES = [['7','7 days'],['30','30 days'],['90','90 days'],['365','This year']];
+  var KINDS = [['all','All calls'],['conv','Converted'],['conn','Connected'],['miss','Missed'],['tests','Include tests']];
+  var token = ''; try { token = localStorage.getItem('krw_token') || ''; } catch(e){}
+  var S = { calls:[], range:'30', kind:'all', pub:'', q:'', tests:false };
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmtPhone(p){ var d = String(p||'').replace(/\D/g,'').slice(-10); return d.length===10 ? '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6) : (p||'—'); }
+  function fmtWhen(v){ if(!v) return ''; var d = new Date(v); if(isNaN(d)) return ''; return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ', ' + d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); }
+  function fmtDur(s){ s = parseInt(s,10)||0; if(!s) return '—'; var m = Math.floor(s/60), r = s%60; return m ? m+'m '+(r<10?'0':'')+r+'s' : r+'s'; }
+  function money(n){ n = parseFloat(n)||0; return n ? '$'+n.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0}) : '—'; }
+  function kindOf(c){ if(c.is_test) return 'test'; if(c.converted) return 'conv'; if((parseInt(c.call_duration,10)||0) > 0) return 'conn'; return 'miss'; }
+
+  function showLogin(msg){ $('login').style.display = 'flex'; $('login-msg').textContent = msg || ''; setTimeout(function(){ $('pw').focus(); }, 50); }
+  function api(path){
+    return fetch(API + path, { headers: { 'Authorization': 'Bearer ' + token }, cache: 'no-store' }).then(function(r){
+      if(r.status === 401 || r.status === 403){ try { localStorage.removeItem('krw_token'); } catch(e){} token=''; showLogin('Your session expired. Sign in again.'); throw new Error('auth'); }
+      if(!r.ok) throw new Error('Server returned ' + r.status);
+      return r.json();
+    });
+  }
+  $('login-form').addEventListener('submit', function(ev){
+    ev.preventDefault(); var m = $('login-msg'); m.style.color = 'var(--ink-2)'; m.textContent = 'Checking…';
+    fetch(API + '/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password: $('pw').value }) })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(!j.ok || !j.token) throw new Error(j.error || 'Sign in failed'); token = j.token; try { localStorage.setItem('krw_token', token); } catch(e){} $('pw').value=''; $('login').style.display='none'; load(); })
+      .catch(function(e){ m.style.color='var(--red)'; m.textContent = e.message === 'Failed to fetch' ? 'Could not reach the server.' : e.message; });
+  });
+  $('signout').addEventListener('click', function(){ try { localStorage.removeItem('krw_token'); } catch(e){} token=''; S.calls=[]; render(); showLogin('Signed out.'); });
+
+  function load(){
+    if(!token){ showLogin(''); return; }
+    $('stamp').textContent = 'Loading…'; $('err').style.display='none'; $('refresh').disabled = true;
+    api('/calls/transfers?days=' + S.range + (S.tests ? '&tests=1' : '')).then(function(j){
+      S.calls = (j.calls || []).map(function(c){ c._kind = kindOf(c); c._hay = [c.caller_id, c.caller_name, c.email, c.incident_state, c.caller_state, c.publisher_sub, c.buyer_name, c.call_id, c.id].join(' ').toLowerCase(); return c; });
+      $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}) + ' · last ' + S.range + ' days';
+      fillPubs(); render();
+    }).catch(function(e){ if(e.message !== 'auth'){ $('err').textContent = 'Could not load calls: ' + e.message; $('err').style.display='block'; $('stamp').textContent='Not loaded'; } })
+      .then(function(){ $('refresh').disabled = false; });
+  }
+  function chips(id, list, cur, on){
+    $(id).innerHTML = list.map(function(x){ return '<button class="chip'+(x[0]===cur?' on':'')+'" data-v="'+esc(x[0])+'">'+esc(x[1])+'</button>'; }).join(' ');
+    Array.prototype.forEach.call($(id).querySelectorAll('.chip'), function(b){ b.addEventListener('click', function(){ on(b.getAttribute('data-v')); }); });
+  }
+  function fillPubs(){
+    var seen = {}; S.calls.forEach(function(c){ if(c.publisher_sub) seen[c.publisher_sub] = (seen[c.publisher_sub]||0)+1; });
+    var list = [['','All']].concat(Object.keys(seen).sort().map(function(p){ return [p, p+' ('+seen[p]+')']; }));
+    chips('pubs', list, S.pub, function(v){ S.pub = v; render(); });
+  }
+  function render(){
+    chips('ranges', RANGES, S.range, function(v){ S.range = v; load(); });
+    chips('kinds', KINDS, S.tests && S.kind === 'all' ? 'tests' : S.kind, function(v){ if(v==='tests'){ S.tests = !S.tests; S.kind='all'; load(); return; } S.kind = v; render(); });
+    var q = S.q.toLowerCase();
+    var rows = S.calls.filter(function(c){
+      if(S.kind !== 'all' && c._kind !== S.kind) return false;
+      if(S.pub && c.publisher_sub !== S.pub) return false;
+      if(q && c._hay.indexOf(q) < 0) return false;
+      return true;
+    });
+    var real = S.calls.filter(function(c){ return !c.is_test; });
+    var conn = real.filter(function(c){ return (parseInt(c.call_duration,10)||0) > 0; });
+    var conv = real.filter(function(c){ return c.converted; });
+    var pend = real.filter(function(c){ return c.queue_status === 'pending'; });
+    $('k-calls').textContent = real.length;
+    $('k-conn').textContent = conn.length; $('k-conn-sub').textContent = real.length ? Math.round(conn.length/real.length*100)+'% of calls' : 'talk time over 0s';
+    $('k-conv').textContent = conv.length; $('k-conv-sub').textContent = conn.length ? Math.round(conv.length/conn.length*100)+'% of connected' : 'buyer accepted';
+    $('k-pend').textContent = pend.length;
+    var avg = conn.length ? Math.round(conn.reduce(function(s,c){ return s + (parseInt(c.call_duration,10)||0); },0)/conn.length) : 0;
+    $('k-avg').textContent = avg ? fmtDur(avg) : '–';
+    $('count').textContent = rows.length + ' call' + (rows.length===1?'':'s') + (rows.length !== S.calls.length ? ' of ' + S.calls.length : '');
+    if(!rows.length){ $('rows').innerHTML = '<tr><td colspan="11" class="empty">' + (S.calls.length ? 'Nothing matches these filters.' : 'No transfer calls in this range yet. Retreaver posts each call here when it ends.') + '</td></tr>'; return; }
+    $('rows').innerHTML = rows.map(function(c){
+      var k = c._kind;
+      var res = k==='test' ? '<span class="pill p-test">Test</span>' : k==='conv' ? '<span class="pill p-conv">Converted</span>' : k==='conn' ? '<span class="pill p-conn">Connected</span>' : '<span class="pill p-miss">Missed</span>';
+      var bill = c.queue_status ? '<span class="pill p-'+esc(c.queue_status)+'">'+esc(c.queue_status.charAt(0).toUpperCase()+c.queue_status.slice(1))+'</span>' : '<span class="dim">—</span>';
+      var rec = c.recording_url || c.raw_recording; rec = rec && /^https?:\/\//i.test(rec) ? '<a class="rec" href="'+esc(rec)+'" target="_blank" rel="noopener">Listen</a>' : '<span class="dim">—</span>';
+      var st = c.incident_state || c.caller_state || '';
+      return '<tr class="'+(k==='test'?'test':'')+'">' +
+        '<td class="nowrap">'+esc(fmtWhen(c.received_at))+'<div class="dim">#'+c.id+(c.call_id?' · '+esc(String(c.call_id).slice(0,12)):'')+'</div></td>' +
+        '<td class="nowrap num">'+esc(fmtPhone(c.caller_id))+'</td>' +
+        '<td><span class="name">'+esc(c.caller_name||'—')+'</span>'+(c.email?'<div class="dim">'+esc(c.email)+'</div>':'')+'</td>' +
+        '<td>'+esc(st||'—')+'</td>' +
+        '<td class="nowrap">'+esc(c.publisher_sub||'—')+'</td>' +
+        '<td><span class="buyer">'+esc(c.buyer_name||'—')+'</span></td>' +
+        '<td>'+res+(c.call_status && k!=='conv' ? '<div class="dim">'+esc(c.call_status)+'</div>' : '')+'</td>' +
+        '<td class="nowrap num">'+fmtDur(c.call_duration)+(c.billable_duration ? '<div class="dim">'+fmtDur(c.billable_duration)+' billable</div>' : '')+'</td>' +
+        '<td class="num">'+money(c.payout_amount)+'</td>' +
+        '<td>'+bill+'</td><td>'+rec+'</td></tr>';
+    }).join('');
+  }
+  $('q').addEventListener('input', function(){ S.q = this.value.trim(); render(); });
+  $('refresh').addEventListener('click', load);
+  render(); load();
+})();
+</script>
+</body>
+</html>
