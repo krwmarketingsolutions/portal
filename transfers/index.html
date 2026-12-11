@@ -150,7 +150,7 @@
     if(!token){ showLogin(''); return; }
     $('stamp').textContent = 'Loading…'; $('err').style.display='none'; $('refresh').disabled = true;
     api('/calls/transfers?days=' + S.range + (S.tests ? '&tests=1' : '')).then(function(j){
-      S.calls = (j.calls || []).map(function(c){ c._kind = kindOf(c); c._hay = [c.caller_id, c.caller_name, c.email, c.incident_state, c.caller_state, c.publisher_sub, c.buyer_name, c.call_id, c.id, c.summary].join(' ').toLowerCase(); return c; });
+      S.calls = (j.calls || []).map(function(c){ c._kind = kindOf(c); c._pub = c.publisher_label || c.publisher_sub || ''; c._hay = [c.caller_id, c.caller_name, c.email, c.incident_state, c.caller_state, c.publisher_sub, c._pub, c.buyer_name, c.call_id, c.id, c.summary].join(' ').toLowerCase(); return c; });
       $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}) + ' · last ' + S.range + ' days';
       fillPubs(); render();
     }).catch(function(e){ if(e.message !== 'auth'){ $('err').textContent = 'Could not load calls: ' + e.message; $('err').style.display='block'; $('stamp').textContent='Not loaded'; } })
@@ -161,7 +161,7 @@
     Array.prototype.forEach.call($(id).querySelectorAll('.chip'), function(b){ b.addEventListener('click', function(){ on(b.getAttribute('data-v')); }); });
   }
   function fillPubs(){
-    var seen = {}; S.calls.forEach(function(c){ if(c.publisher_sub) seen[c.publisher_sub] = (seen[c.publisher_sub]||0)+1; });
+    var seen = {}; S.calls.forEach(function(c){ if(c._pub) seen[c._pub] = (seen[c._pub]||0)+1; });
     var list = [['','All']].concat(Object.keys(seen).sort().map(function(p){ return [p, p+' ('+seen[p]+')']; }));
     chips('pubs', list, S.pub, function(v){ S.pub = v; render(); });
   }
@@ -171,7 +171,7 @@
     var q = S.q.toLowerCase();
     var rows = S.calls.filter(function(c){
       if(S.kind !== 'all' && c._kind !== S.kind) return false;
-      if(S.pub && c.publisher_sub !== S.pub) return false;
+      if(S.pub && c._pub !== S.pub) return false;
       if(q && c._hay.indexOf(q) < 0) return false;
       return true;
     });
@@ -198,7 +198,7 @@
         '<td class="nowrap num">'+esc(fmtPhone(c.caller_id))+'</td>' +
         '<td><span class="name">'+esc(c.caller_name||'—')+'</span>'+(c.email?'<div class="dim">'+esc(c.email)+'</div>':'')+'</td>' +
         '<td>'+esc(st||'—')+'</td>' +
-        '<td class="nowrap">'+esc(c.publisher_sub||'—')+'</td>' +
+        '<td class="nowrap">'+esc(c._pub||'—')+(c.publisher_label && c.publisher_sub ? '<div class="dim">'+esc(c.publisher_sub)+'</div>' : '')+'</td>' +
         '<td><span class="buyer">'+esc(c.buyer_name||'—')+'</span></td>' +
         '<td>'+res+(c.call_status && k!=='conv' ? '<div class="dim">'+esc(c.call_status)+'</div>' : '')+'</td>' +
         '<td class="nowrap num">'+fmtDur(c.call_duration)+(c.billable_duration ? '<div class="dim">'+fmtDur(c.billable_duration)+' billable</div>' : '')+'</td>' +
