@@ -305,7 +305,7 @@ async function fetchFunnelData() {
     var routing = d.routing || {};
     var html = '';
     html += renderSection('mva', 'MVA', d.mva, routing);
-    if (d.transfers) html += renderSection('transfers', 'MVA TRANSFERS', d.transfers, routing, { unit: 'callers', total: 'Total Transfers', won: 'Converted' });   // patch 453: admin login only
+    if (d.transfers) html += renderSection('transfers', 'MVA TRANSFERS', d.transfers, routing, { unit: 'transferred', total: 'Total Transfers', won: 'Converted' });   // patch 453: admin login only
     if (d.ssdi) html += renderSection('ssdi', 'SSDI', d.ssdi, routing);   // absent for a partner login
     if (d.mass_tort) html += renderSection('mass_tort', 'MASS TORT', d.mass_tort, routing);   // absent for a partner login
     content.innerHTML = html;
