@@ -1456,21 +1456,22 @@
   .dl-mgd-in{padding:0 20px 16px}
   .dl-mgd-in p{font-size:13px;color:var(--lx-ink-3);margin:0 0 8px}
   .dl-mg-scroll{overflow-x:auto}
-  .dl-mg-t{border-collapse:collapse;width:100%;min-width:560px;background:var(--lx-white);border:1px solid var(--lx-line);border-radius:4px}
+  .dl-mg-t{font:inherit;border-collapse:collapse;width:100%;min-width:560px;background:var(--lx-white);border:1px solid var(--lx-line);border-radius:4px}
+  .dl-mg-t th:first-child{width:30%}
+  .dl-mg-t td.off .dl-mgc{opacity:.45}
   .dl-mg-t th{text-align:left;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--lx-ink-3);font-weight:600;padding:9px 12px;vertical-align:bottom;border-bottom:1px solid var(--lx-line);background:#EFE9DB}
   .dl-mg-t th.p{color:var(--lx-brown);text-transform:none;letter-spacing:0;font-size:14px}
   .dl-mg-t th.p small{display:block;font-weight:400;color:var(--lx-ink-3);font-size:12.5px}
   .dl-mg-t td{padding:8px 12px;border-bottom:1px solid #E6DECD;font-size:14.5px;vertical-align:middle}
   .dl-mg-t tr:last-child td{border-bottom:0}
   .dl-mg-b{font-weight:600}
-  .dl-mg-l{font-size:12.5px;color:var(--lx-ink-3);margin-left:6px}
+  .dl-mg-l{display:block;font-size:12.5px;color:var(--lx-ink-3)}
   .dl-mg-pr{font-weight:700;color:var(--lx-green);white-space:nowrap}
   .dl-mgc{display:inline-block;font-weight:700;font-size:14.5px;border-radius:4px;padding:3px 9px;white-space:nowrap}
   .dl-mgc.pos{background:var(--lx-green-soft);color:var(--lx-green)}
   .dl-mgc.thin{background:var(--lx-paper-2);color:var(--lx-ink-2)}
   .dl-mgc.neg{background:var(--lx-red-soft);color:var(--lx-red)}
   .dl-mg-rt{font-size:11.5px;color:var(--lx-ink-3);margin-left:7px;white-space:nowrap}
-  .dl-mg-rt::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lx-green-2);margin-right:4px;vertical-align:1px}
 
   .dl-legacy{margin-top:34px;border-top:1px solid var(--lx-line);padding-top:12px}
   .dl-legacy>summary{cursor:pointer;font-size:14.5px;color:var(--lx-ink-2);list-style:none}
@@ -3831,7 +3832,7 @@ SELECT required_fields FROM campaigns WHERE slug = 'SLUG';</pre>
    A home-screen app on iOS can sit on a cached copy of this file for a long
    time. version.txt is fetched with no-store so it is always the real one;
    if it does not match the build running here, reload once. */
-var KRW_BUILD = '20261211-153631';
+var KRW_BUILD = '20261211-153819';
 /* The Funnel tab always opens a fresh copy of the page (it has no auto-update of its own). */
 (function(){ try{ var f=document.getElementById('nav-funnel'); if(!f) return;
   var fresh=function(){ f.href='https://krwmarketingsolutions.github.io/portal/funnel.html?t='+Date.now(); };
@@ -4907,7 +4908,7 @@ function dlPrices(c){ var d=dlDeal(c), s=String(d.states||''), out=[];
   return out; }
 function dlRoutes(p,b){ var s=' '+String(dlDeal(p).sends_to||'').toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ';
   return [String(b.code||''),dlShort(b).split(/[\s\/]+/)[0]].some(function(k){ k=k.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); return k.length>=3 && s.indexOf(' '+k+' ')>-1; }); }
-function dlSigned(n){ return (n<0?'−':'+')+'$'+Math.abs(n).toLocaleString('en-US'); }
+function dlSigned(n){ return (n<0?'−':n>0?'+':'')+'$'+Math.abs(n).toLocaleString('en-US'); }
 function dlMarginHtml(v,all){
   var pubs=all.filter(function(c){return dlIsSupply(c)&&dlNum(dlDeal(c).payout)>0;}).sort(function(a,b){return dlNum(dlDeal(a).payout)-dlNum(dlDeal(b).payout);});
   var skipped=all.filter(function(c){return dlIsSupply(c)&&!dlNum(dlDeal(c).payout);});
@@ -4916,12 +4917,12 @@ function dlMarginHtml(v,all){
   if(!pubs.length||!rows.length) return '';
   var best=-1e9, worst=1e9;
   var body=rows.map(function(r){
-    return '<tr><td><span class="dl-mg-b">'+lxEsc(dlShort(r.b))+'</span>'+(r.label?'<span class="dl-mg-l">'+lxEsc(r.label)+'</span>':'')+'</td><td class="dl-mg-pr">'+dlMoney(r.price)+'</td>'+
+    return '<tr><td><span class="dl-mg-b">'+lxEsc(dlShort(r.b).split(' / ')[0])+'</span>'+(r.label?'<span class="dl-mg-l">'+lxEsc(r.label)+'</span>':'')+'</td><td class="dl-mg-pr">'+dlMoney(r.price)+'</td>'+
       pubs.map(function(p){ var m=r.price-dlNum(dlDeal(p).payout); best=Math.max(best,m); worst=Math.min(worst,m);
-        var cls=m<0?'neg':(m<r.price*0.05?'thin':'pos');
-        return '<td><span class="dl-mgc '+cls+'">'+dlSigned(m)+'</span>'+(dlRoutes(p,r.b)?'<span class="dl-mg-rt">sends here</span>':'')+'</td>'; }).join('')+'</tr>'; }).join('');
+        var cls=m<0?'neg':(m<r.price*0.05?'thin':'pos'), on=dlRoutes(p,r.b);
+        return '<td'+(on?'':' class="off"')+'><span class="dl-mgc '+cls+'">'+dlSigned(m)+'</span>'+(on?'':'<span class="dl-mg-rt">not routed</span>')+'</td>'; }).join('')+'</tr>'; }).join('');
   var note='What KRW keeps on one signed case: the buyer\'s price minus the publisher\'s payout. From the deal terms, not from money received.'+
-    (skipped.length?' '+skipped.map(dlShort).join(', ')+(skipped.length===1?' has':' have')+' no per case payout, so '+(skipped.length===1?'it is':'they are')+' left out.':'');
+    ' Faded figures are pairings that do not run today.'+(skipped.length?' '+skipped.map(function(c){return c.name;}).join(', ')+(skipped.length===1?' has':' have')+' no per case payout, so '+(skipped.length===1?'it is':'they are')+' left out.':'');
   return '<details class="dl-mgd" data-v="'+lxEsc(v)+'"'+(dlMgOpen[v]?' open':'')+' ontoggle="dlMgOpen[this.getAttribute(\'data-v\')]=this.open"><summary><b>Margin per pairing</b><span>best '+dlSigned(best)+' · lowest '+dlSigned(worst)+' on one signed case</span></summary>'+
     '<div class="dl-mgd-in"><p>'+lxEsc(note)+'</p><div class="dl-mg-scroll"><table class="dl-mg-t"><thead><tr><th>Buyer</th><th>They pay</th>'+
     pubs.map(function(p){return '<th class="p">'+lxEsc(dlShort(p))+'<small>we pay '+dlMoney(dlDeal(p).payout)+'</small></th>';}).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div></div></details>';
