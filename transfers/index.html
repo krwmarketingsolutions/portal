@@ -97,7 +97,7 @@
     <div class="card b"><h3>Connected</h3><div class="big"><b id="k-conn">–</b><span id="k-conn-sub">talk time over 0s</span></div></div>
     <div class="card g"><h3>Converted</h3><div class="big"><b id="k-conv">–</b><span id="k-conv-sub">buyer accepted</span></div></div>
     <div class="card br"><h3>Awaiting approval</h3><div class="big"><b id="k-pend">–</b><span>billables to approve</span></div></div>
-    <div class="card"><h3>Avg talk time</h3><div class="big"><b id="k-avg">–</b><span>connected calls</span></div></div>
+    <div class="card"><h3>Avg talk time</h3><div class="big"><b id="k-avg">–</b><span>calls of 60s or more</span></div></div>
   </div>
   <div class="filters">
     <div class="frow"><span class="flabel">Range</span><span id="ranges"></span></div>
@@ -183,7 +183,8 @@
     $('k-conn').textContent = conn.length; $('k-conn-sub').textContent = real.length ? Math.round(conn.length/real.length*100)+'% of calls' : 'talk time over 0s';
     $('k-conv').textContent = conv.length; $('k-conv-sub').textContent = conn.length ? Math.round(conv.length/conn.length*100)+'% of connected' : 'buyer accepted';
     $('k-pend').textContent = pend.length;
-    var avg = conn.length ? Math.round(conn.reduce(function(s,c){ return s + (parseInt(c.call_duration,10)||0); },0)/conn.length) : 0;
+    var longc = conn.filter(function(c){ return (parseInt(c.call_duration,10)||0) >= 60; });   // calls under 60s are left out of the average
+    var avg = longc.length ? Math.round(longc.reduce(function(s,c){ return s + (parseInt(c.call_duration,10)||0); },0)/longc.length) : 0;
     $('k-avg').textContent = avg ? fmtDur(avg) : '–';
     $('count').textContent = rows.length + ' call' + (rows.length===1?'':'s') + (rows.length !== S.calls.length ? ' of ' + S.calls.length : '');
     if(!rows.length){ $('rows').innerHTML = '<tr><td colspan="12" class="empty">' + (S.calls.length ? 'Nothing matches these filters.' : 'No transfer calls in this range yet. Retreaver posts each call here when it ends.') + '</td></tr>'; return; }
