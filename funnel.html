@@ -384,7 +384,7 @@ function renderSection(key, label, data, routing, words) {
     return '<div class="node' + (isInactive ? ' paused' : '') + (isRej ? ' rej' : '') + '" id="fn-buy-' + key + '-' + i + '" data-buyer="' + escapeHtml(name) + '" data-section="' + key + '">' +
       '<div class="handle buy-handle" data-role="buy-handle" data-section="' + key + '" data-buyer="' + escapeHtml(name) + '"></div>' +
       '<div class="node-top"><div class="node-name" title="' + escapeHtml(name) + '">' + escapeHtml(name) + '</div>' +
-        (isInactive || isRej ? '' : '<div class="node-rate ' + rateClass(b.accepted, b.received) + '" title="Share of these that are ' + escapeHtml(words.won.toLowerCase()) + '">' + Math.round(rate*100) + '%</div>') + '</div>' +
+        (isInactive || isRej || !b.accepted ? '' : '<div class="node-rate ' + rateClass(b.accepted, b.received) + '" title="Share of these that are ' + escapeHtml(words.won.toLowerCase()) + '">' + Math.round(rate*100) + '%</div>') + '</div>' +
       '<div class="node-stat mono">' + b.received + '</div>' +
       '<div class="node-stat-label">' + (isInactive ? 'no traffic' : (isRej ? 'not delivered' : share + '% of volume')) + '</div>' +
       (isInactive ? '' : '<div class="share"><i style="width:' + share + '%"></i></div>') +
