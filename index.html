@@ -1362,6 +1362,66 @@
   #page-outreach button:focus-visible, #page-outreach input:focus-visible, #page-outreach select:focus-visible, #page-outreach textarea:focus-visible{outline:2px solid var(--lx-green);outline-offset:2px}
   /* patch 353: onboarding tracker */
   .ob-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+
+  /* ── patch 455: Deals tab ─────────────────────────────────────────── */
+  #page-deals{background:var(--lx-paper);color:var(--lx-ink);font-family:'Source Serif 4',Georgia,serif;overflow-y:auto}
+  .dl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding:26px 40px 18px;border-bottom:2px solid var(--lx-green);background:var(--lx-paper);flex-wrap:wrap}
+  .dl-head h2{font-size:30px;font-weight:600;margin:0;color:var(--lx-ink)}
+  .dl-head p{font-size:15px;color:var(--lx-ink-2);margin:6px 0 0;max-width:70ch}
+  .dl-head-r{display:flex;align-items:center;gap:12px}
+  .dl-sync{font-size:13.5px;color:var(--lx-ink-3)}
+  .dl-wrap{padding:22px 40px 60px !important;background:var(--lx-paper)}
+  .dl-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .dl-kpi{background:var(--lx-white);border:1px solid var(--lx-line);border-top:3px solid var(--lx-green);padding:13px 16px 11px}
+  .dl-kpi .l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lx-ink-3)}
+  .dl-kpi .n{font-size:32px;font-weight:700;color:var(--lx-green);line-height:1.1;margin:8px 0 4px}
+  .dl-kpi .s{font-size:13.5px;color:var(--lx-ink-2)}
+  .dl-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .dl-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .dl-chip{font:inherit;font-size:14px;background:var(--lx-white);color:var(--lx-ink-2);border:1px solid var(--lx-line-2);border-radius:20px;padding:5px 14px;cursor:pointer}
+  .dl-chip.on{background:var(--lx-green);color:var(--lx-paper);border-color:var(--lx-green)}
+  .dl-chip b{font-weight:600;margin-left:4px;opacity:.8}
+  .dl-tools{display:flex;gap:8px;flex-wrap:wrap}
+  .dl-tools select,.dl-tools input{font:inherit;font-size:14.5px;color:var(--lx-ink);background:var(--lx-white);border:1px solid var(--lx-line-2);border-radius:3px;padding:6px 10px}
+  .dl-tools input{width:260px;max-width:100%}
+  .dl-group{margin-bottom:22px}
+  .dl-group h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--lx-ink-3);font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  .dl-group h3 span{background:var(--lx-paper-2);color:var(--lx-ink-2);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:0}
+  .dl-tbl{width:100%;border-collapse:collapse;background:var(--lx-white);border:1px solid var(--lx-line)}
+  .dl-tbl th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--lx-ink-3);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--lx-line);background:#F7F3EA}
+  .dl-tbl td{padding:11px 12px;border-bottom:1px solid #E6DECD;font-size:14.5px;vertical-align:top}
+  .dl-tbl tr:last-child td{border-bottom:0}
+  .dl-tbl tbody tr{cursor:pointer;transition:background .12s}
+  .dl-tbl tbody tr:hover{background:#F1ECDF}
+  .dl-nm{font-weight:600;color:var(--lx-ink);font-size:15.5px}
+  .dl-code{font-size:12.5px;color:var(--lx-ink-3);margin-top:2px}
+  .dl-type{display:inline-block;font-size:12px;font-weight:600;border-radius:12px;padding:2px 9px}
+  .dl-type.Buyer{background:var(--lx-green-soft);color:var(--lx-green)}
+  .dl-type.Publisher{background:var(--lx-brown-soft);color:var(--lx-brown)}
+  .dl-type.none{background:var(--lx-paper-2);color:var(--lx-ink-3)}
+  .dl-pay{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dl-pay.in{color:var(--lx-green)} .dl-pay.out{color:var(--lx-brown)}
+  .dl-pay small{display:block;font-weight:400;font-size:12px;color:var(--lx-ink-3)}
+  .dl-muted{color:var(--lx-ink-3);font-style:italic}
+  .dl-note{color:var(--lx-ink-2);font-size:13.5px;max-width:42ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dl-stage{display:inline-block;font-size:12px;border-radius:12px;padding:2px 9px;background:var(--lx-green-soft);color:var(--lx-green)}
+  .dl-stage.scaling{background:var(--lx-green);color:var(--lx-paper)}
+  .dl-empty{background:var(--lx-white);border:1px dashed var(--lx-line-2);padding:28px;text-align:center;color:var(--lx-ink-2);font-size:15px}
+  .dl-legacy{margin-top:34px;border-top:1px solid var(--lx-line);padding-top:12px}
+  .dl-legacy>summary{cursor:pointer;font-size:14.5px;color:var(--lx-ink-2);list-style:none}
+  .dl-legacy>summary span{font-size:13px;color:var(--lx-ink-3);margin-left:6px}
+  .dl-legacy>summary::before{content:'\25B8  ';} .dl-legacy[open]>summary::before{content:'\25BE  ';}
+  .dl-legacy .header-bar{display:none}
+  /* drawer bits */
+  .dl-terms{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+  .dl-terms label{display:flex;flex-direction:column;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--lx-ink-3);gap:4px}
+  .dl-terms label.w{grid-column:1/-1}
+  .dl-terms input,.dl-terms select,.dl-terms textarea{font:inherit;font-size:14.5px;text-transform:none;letter-spacing:0;color:var(--lx-ink);background:var(--lx-white);border:1px solid var(--lx-line-2);border-radius:3px;padding:6px 8px}
+  .dl-terms textarea{min-height:54px;resize:vertical}
+  .dl-nlist{display:flex;flex-direction:column;gap:8px}
+  .dl-nlist .n{background:var(--lx-white);border:1px solid var(--lx-line);border-left:3px solid var(--lx-green);padding:8px 11px;font-size:14px;line-height:1.45}
+  .dl-nlist .n .d{display:block;font-size:12px;color:var(--lx-ink-3);margin-bottom:2px}
+  @media(max-width:900px){.dl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .dl-head,.dl-wrap{padding-left:16px !important;padding-right:16px !important} .dl-hide-m{display:none} .dl-terms{grid-template-columns:1fr}}
   .ob-card{background:var(--lx-white);border:1px solid var(--lx-line);border-left:4px solid var(--lx-green);padding:12px 14px 11px;cursor:pointer;transition:border-color .15s,transform .1s}
   .ob-card:hover{border-color:var(--lx-green);transform:translateY(-1px)}
   .ob-card .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -1627,20 +1687,35 @@
 
     <!-- ═══ DEALS PAGE ═══ -->
     <div class="page" id="page-deals" style="display:none">
-      <div class="header-bar">
-        <div class="header-bar-left">
+      <!-- patch 455: Deals runs off the Outreach tab's onboarding tracker (Live + Scaling) -->
+      <div class="dl-head">
+        <div>
           <h2>Deals</h2>
-          <p>Track active offers, profits, and payout cycles · Click any cell to edit · Profit calculates automatically</p>
+          <p>Every deal set to <b>Live</b> or <b>Scaling</b> on the Outreach tab. Mark a card Live there and it shows up here with its notes.</p>
         </div>
-        <div class="header-bar-right">
-          <div class="krw-badge">KRW</div>
-          <div class="header-actions">
-            <button class="btn" onclick="exportCSV()">Export CSV</button>
-            <button class="btn" onclick="resetAll()">Reset</button>
-          </div>
+        <div class="dl-head-r">
+          <span class="dl-sync" id="dl-sync">Loading</span>
+          <button class="lx-btn quiet" onclick="dlFetch()">Refresh</button>
         </div>
       </div>
-      <div class="content">
+      <div class="content dl-wrap">
+        <div class="dl-kpis" id="dl-kpis"></div>
+        <div class="dl-bar">
+          <div class="dl-chips" id="dl-chips">
+            <button class="dl-chip on" data-t="all" onclick="dlSetType('all')">All</button>
+            <button class="dl-chip" data-t="Buyer" onclick="dlSetType('Buyer')">Buyers</button>
+            <button class="dl-chip" data-t="Publisher" onclick="dlSetType('Publisher')">Publishers</button>
+            <button class="dl-chip" data-t="none" onclick="dlSetType('none')">Terms missing</button>
+          </div>
+          <div class="dl-tools">
+            <select id="dl-vert" onchange="dlRender()"><option value="">All verticals</option></select>
+            <input id="dl-q" placeholder="Search deals, buyers, states" oninput="dlRender()">
+          </div>
+        </div>
+        <div id="dl-list"></div>
+        <details class="dl-legacy">
+          <summary>Old deal sheet <span>saved in this browser only, kept for reference</span></summary>
+          <div class="content" style="padding:0">
 <div class="header-bar">
     <div class="header-bar-left">
       <h2>KRW Marketing Solutions</h2>
@@ -1808,6 +1883,8 @@
 
   </div>
 </div>
+          </div>
+        </details>
       </div><!-- /page-deals -->
 
     <!-- ═══ OUTREACH PAGE (rebuilt in patch 286) ═══ -->
@@ -3669,7 +3746,7 @@ SELECT required_fields FROM campaigns WHERE slug = 'SLUG';</pre>
    A home-screen app on iOS can sit on a cached copy of this file for a long
    time. version.txt is fetched with no-store so it is always the real one;
    if it does not match the build running here, reload once. */
-var KRW_BUILD = '20261203-094500';
+var KRW_BUILD = '20261211-150105';
 /* The Funnel tab always opens a fresh copy of the page (it has no auto-update of its own). */
 (function(){ try{ var f=document.getElementById('nav-funnel'); if(!f) return;
   var fresh=function(){ f.href='https://krwmarketingsolutions.github.io/portal/funnel.html?t='+Date.now(); };
@@ -4308,6 +4385,7 @@ function showPage(pg) {
   if (pg === 'transfers') { var tf = document.getElementById('transfers-frame'); if (tf && !tf.getAttribute('src')) tf.setAttribute('src', tf.getAttribute('data-src')); }
   if (pg === 'settings' && typeof tlLoad === 'function') tlLoad();
   if (pg === 'outreach') renderOutreach();
+  if (pg === 'deals') dlFetch();   // patch 455
   if (pg === 'home') { renderTasks(); renderHomeKPIs(); }
   if (pg === 'calendar') initCalendar();
   if (pg === 'revenue') initRevenue();
@@ -4686,6 +4764,115 @@ function obArchive(id){
   .catch(function(e){ showToast('Failed: '+e.message); });
 }
 obFetch();
+
+// ── patch 455: Deals tab, fed by the onboarding tracker (Live + Scaling) ─────
+var dlData=[], dlType='all', dlOpenId=null, dlLoaded=false;
+var DL_VERTS=['MVA','Rideshare','Roblox','SSDI','Mass tort','Insurance','Other'];
+function dlFetch(){
+  var sync=document.getElementById('dl-sync'); if(sync) sync.textContent='Loading';
+  fetch(OR_API+'/onboarding?all=1',{headers:{'x-api-key':OR_API_KEY_}})
+  .then(function(r){return r.json();})
+  .then(function(d){ if(!d.ok)throw new Error(d.error||'load failed');
+    dlData=(d.clients||[]).filter(function(c){return c.stage==='live'||c.stage==='scaling';});
+    dlLoaded=true; dlRender();
+    if(sync) sync.textContent='Updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    if(dlOpenId!=null) dlOpen(dlOpenId,true); })
+  .catch(function(e){ if(sync) sync.textContent='Could not load ('+e.message+')'; });
+}
+function dlDeal(c){ var d=c.deal; if(typeof d==='string'){try{d=JSON.parse(d);}catch(e){d={};}} return d||{}; }
+function dlMoney(v){ var n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?'':'$'+n.toLocaleString('en-US',{maximumFractionDigits:2}); }
+function dlNotes(c){ return String(c.notes||'').split('\n').map(function(l){return l.trim();}).filter(Boolean); }
+function dlLastNote(c){ var n=dlNotes(c); return n.length?n[n.length-1]:''; }
+function dlSetType(t){ dlType=t; [].forEach.call(document.querySelectorAll('#dl-chips .dl-chip'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===t);}); dlRender(); }
+function dlDate(iso){ if(!iso)return ''; return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+function dlRender(){
+  var list=document.getElementById('dl-list'); if(!list||!dlLoaded)return;
+  var buyers=0,pubs=0,missing=0,recent=0,now=Date.now();
+  dlData.forEach(function(c){ var t=dlDeal(c).type; if(t==='Buyer')buyers++; else if(t==='Publisher')pubs++; else missing++; if(c.live_since&&now-new Date(c.live_since)<30*864e5)recent++; });
+  document.getElementById('dl-kpis').innerHTML=
+    '<div class="dl-kpi"><div class="l">Live deals</div><div class="n">'+dlData.length+'</div><div class="s">'+dlData.filter(function(c){return c.stage==='scaling';}).length+' scaling</div></div>'+
+    '<div class="dl-kpi"><div class="l">Buyers</div><div class="n">'+buyers+'</div><div class="s">paying KRW</div></div>'+
+    '<div class="dl-kpi"><div class="l">Publishers</div><div class="n">'+pubs+'</div><div class="s">paid by KRW</div></div>'+
+    '<div class="dl-kpi"><div class="l">New this month</div><div class="n">'+recent+'</div><div class="s">'+(missing?missing+' still need terms':'all terms filled in')+'</div></div>';
+  [].forEach.call(document.querySelectorAll('#dl-chips .dl-chip'),function(b){ var t=b.getAttribute('data-t'); var n=t==='all'?dlData.length:t==='Buyer'?buyers:t==='Publisher'?pubs:missing; b.innerHTML=b.textContent.replace(/\s*\d+$/,'')+' <b>'+n+'</b>'; });
+  var vs=document.getElementById('dl-vert'), cur=vs.value, seen={};
+  dlData.forEach(function(c){ var v=dlDeal(c).vertical; if(v)seen[v]=1; });
+  vs.innerHTML='<option value="">All verticals</option>'+Object.keys(seen).sort().map(function(v){return '<option'+(v===cur?' selected':'')+'>'+lxEsc(v)+'</option>';}).join('');
+  var q=(document.getElementById('dl-q').value||'').toLowerCase();
+  var rows=dlData.filter(function(c){ var d=dlDeal(c);
+    if(dlType==='none'){ if(d.type)return false; } else if(dlType!=='all' && d.type!==dlType) return false;
+    if(vs.value && d.vertical!==vs.value) return false;
+    if(q){ var hay=[c.name,c.code,c.summary,c.notes,c.email,d.sends_to,d.states,d.vertical,d.contact,d.portal_id].join(' ').toLowerCase(); if(hay.indexOf(q)<0)return false; }
+    return true; });
+  if(!dlData.length){ list.innerHTML='<div class="dl-empty">No live deals yet. Open a card on the Outreach tab and set its stage to <b>Live</b> to bring it here.</div>'; return; }
+  if(!rows.length){ list.innerHTML='<div class="dl-empty">Nothing matches that filter.</div>'; return; }
+  var groups={}; rows.forEach(function(c){ var v=dlDeal(c).vertical||'Terms not set'; (groups[v]=groups[v]||[]).push(c); });
+  var order=Object.keys(groups).sort(function(a,b){ if(a==='Terms not set')return 1; if(b==='Terms not set')return -1; return a.localeCompare(b); });
+  list.innerHTML=order.map(function(v){
+    return '<div class="dl-group"><h3>'+lxEsc(v)+' <span>'+groups[v].length+'</span></h3><table class="dl-tbl"><thead><tr><th>Deal</th><th>Type</th><th>Payout</th><th>Sends to</th><th class="dl-hide-m">Pay cycle</th><th class="dl-hide-m">Live since</th><th class="dl-hide-m">Latest note</th></tr></thead><tbody>'+
+      groups[v].map(function(c){ var d=dlDeal(c); var t=d.type||'';
+        var pay=d.payout?'<span class="dl-pay '+(t==='Publisher'?'out':'in')+'">'+lxEsc(dlMoney(d.payout))+'<small>'+lxEsc(d.unit||'per signed case')+(t==='Publisher'?' · we pay':t==='Buyer'?' · they pay':'')+'</small></span>':'<span class="dl-muted">not set</span>';
+        return '<tr onclick="dlOpen('+c.id+')"><td><div class="dl-nm">'+lxEsc(c.name)+'</div><div class="dl-code">'+lxEsc(c.code||'')+(c.stage==='scaling'?' · <span class="dl-stage scaling">Scaling</span>':'')+'</div></td>'+
+          '<td><span class="dl-type '+(t||'none')+'">'+lxEsc(t||'Not set')+'</span></td>'+
+          '<td>'+pay+'</td>'+
+          '<td>'+(d.sends_to?lxEsc(d.sends_to):'<span class="dl-muted">not set</span>')+(d.states?'<div class="dl-code">'+lxEsc(d.states)+'</div>':'')+'</td>'+
+          '<td class="dl-hide-m">'+(d.pay_cycle?lxEsc(d.pay_cycle):'<span class="dl-muted">not set</span>')+'</td>'+
+          '<td class="dl-hide-m">'+lxEsc(dlDate(c.live_since))+'</td>'+
+          '<td class="dl-hide-m"><div class="dl-note">'+lxEsc(dlLastNote(c))+'</div></td></tr>';
+      }).join('')+'</tbody></table></div>';
+  }).join('');
+}
+var DL_FIELDS=[
+  ['type','Type','select',['','Buyer','Publisher']],
+  ['vertical','Vertical','select',[''].concat(DL_VERTS)],
+  ['payout','Payout ($)','text'],
+  ['unit','Paid per','text','per signed case'],
+  ['sends_to','Sends to / comes from','text','e.g. CAG intake team, NLD API, Eilers'],
+  ['pay_cycle','Pay cycle','text','e.g. weekly net 5, prepay'],
+  ['states','States','text','e.g. TX only, nationwide'],
+  ['portal_id','Portal / posting ID','text'],
+  ['contact','Contact','text'],
+  ['extra','Other terms','area','returns window, caps, hours, anything to look back on'],
+];
+function dlOpen(id,keep){
+  var c=dlData.find(function(x){return x.id===id;}); if(!c)return; dlOpenId=id; var d=dlDeal(c);
+  document.getElementById('lx-d-name').textContent=c.name;
+  document.getElementById('lx-d-id').textContent=(c.code?c.code+' · ':'')+(c.stage==='scaling'?'Scaling':'Live')+(c.live_since?' since '+dlDate(c.live_since):'');
+  document.getElementById('lx-d-when').textContent=c.email||'';
+  var form=DL_FIELDS.map(function(f){ var v=d[f[0]]==null?'':d[f[0]];
+    if(f[2]==='select') return '<label>'+f[1]+'<select id="dl-f-'+f[0]+'">'+f[3].map(function(o){return '<option value="'+lxEsc(o)+'"'+(o===v?' selected':'')+'>'+lxEsc(o||'Choose')+'</option>';}).join('')+'</select></label>';
+    if(f[2]==='area') return '<label class="w">'+f[1]+'<textarea id="dl-f-'+f[0]+'" placeholder="'+lxEsc(f[3]||'')+'">'+lxEsc(v)+'</textarea></label>';
+    return '<label'+(f[0]==='sends_to'?' class="w"':'')+'>'+f[1]+'<input id="dl-f-'+f[0]+'" value="'+lxEsc(v)+'" placeholder="'+lxEsc(f[3]||'')+'"></label>'; }).join('');
+  var notes=dlNotes(c).slice().reverse().map(function(l){ var m=l.match(/^([A-Z][a-z]{2} \d{1,2}, \d{4}):\s*(.*)$/); return '<div class="n">'+(m?'<span class="d">'+lxEsc(m[1])+'</span>'+lxEsc(m[2]):lxEsc(l))+'</div>'; }).join('')||'<p style="color:var(--lx-ink-2)">No notes yet.</p>';
+  document.getElementById('lx-dbody').innerHTML=
+    '<div class="lx-dsec"><h4>Summary</h4><div style="font-size:14.5px;color:var(--lx-ink-2)">'+lxEsc(c.summary||'')+'</div></div>'+
+    '<div class="lx-dsec"><h4>Deal terms</h4><div class="dl-terms">'+form+'</div><div class="ob-row" style="margin-top:10px"><button class="lx-btn" onclick="dlSaveTerms('+c.id+')">Save terms</button></div></div>'+
+    '<div class="lx-dsec ob-add"><h4>Add a note</h4><textarea id="dl-note" placeholder="What happened, what is next"></textarea><div class="ob-row" style="margin-top:8px"><button class="lx-btn" onclick="dlAddNote('+c.id+')">Save note</button></div></div>'+
+    '<div class="lx-dsec"><h4>Notes, newest first</h4><div class="dl-nlist">'+notes+'</div></div>'+
+    '<div class="lx-dsec"><h4>Stage</h4><div class="ob-row"><select onchange="dlSetStage('+c.id+',this.value)">'+(obStages.length?obStages:['prospect','pre-contract','contract-sent','pending-setup','live','scaling']).map(function(s){return '<option value="'+s+'"'+(s===c.stage?' selected':'')+'>'+lxEsc(obStageLabel(s))+'</option>';}).join('')+'</select><span style="font-size:13px;color:var(--lx-ink-3)">Moving it off Live takes it off this page</span></div></div>';
+  if(!keep){ document.getElementById('lx-shade').classList.add('open'); var dr=document.getElementById('lx-drawer'); dr.classList.add('open'); dr.setAttribute('aria-hidden','false'); }
+}
+function dlPut(id,body,msg){
+  return fetch(OR_API+'/onboarding/'+id,{method:'PUT',headers:{'Content-Type':'application/json','x-api-key':OR_API_KEY_},body:JSON.stringify(body)})
+  .then(function(r){return r.json();}).then(function(d){ if(!d.ok)throw new Error(d.error||'save failed'); showToast(msg||'Saved'); dlFetch(); if(typeof obFetch==='function')obFetch(); })
+  .catch(function(e){ showToast('Save failed: '+e.message); });
+}
+function dlSaveTerms(id){
+  var c=dlData.find(function(x){return x.id===id;}); var d=Object.assign({},dlDeal(c));
+  DL_FIELDS.forEach(function(f){ var el=document.getElementById('dl-f-'+f[0]); if(el) d[f[0]]=el.value.trim(); });
+  dlPut(id,{deal:d},'Terms saved');
+}
+function dlAddNote(id){
+  var t=document.getElementById('dl-note'); var note=t?t.value.trim():''; if(!note){showToast('Write the note first');return;}
+  fetch(OR_API+'/onboarding/'+id+'/note',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':OR_API_KEY_},body:JSON.stringify({note:note})})
+  .then(function(r){return r.json();}).then(function(d){ if(!d.ok)throw new Error(d.error||'save failed'); showToast('Note added'); dlFetch(); if(typeof obFetch==='function')obFetch(); })
+  .catch(function(e){ showToast('Save failed: '+e.message); });
+}
+function dlSetStage(id,stage){
+  if(stage!=='live'&&stage!=='scaling'&&!confirm('Move this deal back to "'+obStageLabel(stage)+'"? It leaves the Deals page and stays on the Outreach tab.')){ dlOpen(id,true); return; }
+  dlPut(id,{stage:stage},'Stage updated').then(function(){ if(stage!=='live'&&stage!=='scaling'){ dlOpenId=null; lxCloseProfile(); } });
+}
+// ── end patch 455 ──────────────────────────────────────────────────────────
 // ── end patch 353 ──────────────────────────────────────────────────────────
 var orView='board';
 var editingId=null;
