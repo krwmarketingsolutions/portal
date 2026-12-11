@@ -305,6 +305,7 @@ async function fetchFunnelData() {
     var routing = d.routing || {};
     var html = '';
     html += renderSection('mva', 'MVA', d.mva, routing);
+    if (d.transfers) html += renderSection('transfers', 'MVA TRANSFERS', d.transfers, routing, { unit: 'callers', total: 'Total Transfers', won: 'Converted' });   // patch 453: admin login only
     if (d.ssdi) html += renderSection('ssdi', 'SSDI', d.ssdi, routing);   // absent for a partner login
     if (d.mass_tort) html += renderSection('mass_tort', 'MASS TORT', d.mass_tort, routing);   // absent for a partner login
     content.innerHTML = html;
@@ -318,7 +319,8 @@ async function fetchFunnelData() {
   }
 }
 
-function renderSection(key, label, data, routing) {
+function renderSection(key, label, data, routing, words) {
+  words = words || { unit: 'leads received', total: 'Total Leads', won: 'Accepted / Billable' };
   var pubIds = Object.keys(data.publishers);
   var buyerNames = Object.keys(data.buyers);
 
@@ -358,14 +360,14 @@ function renderSection(key, label, data, routing) {
   return '' +
     '<div class="section">' +
       '<div class="section-title">' + escapeHtml(label) + '</div>' +
-      '<div class="section-sub">' + pubIds.length + ' publishers tracked · ' + totalReceived + ' leads received</div>' +
+      '<div class="section-sub">' + pubIds.length + ' publisher' + (pubIds.length === 1 ? '' : 's') + ' tracked · ' + totalReceived + ' ' + escapeHtml(words.unit) + '</div>' +
       '<div class="node-row" style="grid-template-columns:repeat(' + pubCols + ',1fr)">' + pubNodesHtml + '</div>' +
       '<div class="flow-wrap" id="fn-flow-' + key + '"><svg class="flow-svg" id="fn-svg-' + key + '"></svg></div>' +
       '<div class="node-row" style="grid-template-columns:repeat(' + buyerCols + ',1fr);max-width:' + Math.min(buyerCols, 4) * 260 + 'px;margin:0 auto 8px">' + buyerNodesHtml + '</div>' +
       '<div class="connector-final"></div>' +
       '<div class="outcome-bar">' +
-        '<div><div class="lbl">Total Leads</div><div class="big mono">' + totalReceived + '</div></div>' +
-        '<div style="text-align:center"><div class="lbl">Accepted / Billable</div><div class="big mono">' + totalAccepted + '</div></div>' +
+        '<div><div class="lbl">' + escapeHtml(words.total) + '</div><div class="big mono">' + totalReceived + '</div></div>' +
+        '<div style="text-align:center"><div class="lbl">' + escapeHtml(words.won) + '</div><div class="big mono">' + totalAccepted + '</div></div>' +
         '<div style="text-align:right"><div class="lbl">Revenue</div><div class="big mono">$' + totalRevenue.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0}) + '</div></div>' +
       '</div>' +
     '</div>';
@@ -375,6 +377,7 @@ function drawAllLines() {
   if (!LAST_DATA) return;
   var routing = LAST_DATA.routing || {};
   drawSectionLines('mva', LAST_DATA.mva, routing);
+  if (LAST_DATA.transfers) drawSectionLines('transfers', LAST_DATA.transfers, routing);
   if (LAST_DATA.ssdi) drawSectionLines('ssdi', LAST_DATA.ssdi, routing);
 }
 
