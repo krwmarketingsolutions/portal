@@ -7,159 +7,180 @@
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --cream:#FAF7EE; --paper:#FFFFFF; --sage-pale:#E8F0DD; --sage-soft:#F3F7EC;
-    --forest:#1F4D2E; --green:#5A9B5C; --leaf:#9BC98E;
-    --ink:#22251F; --ink-2:#55584F; --muted:#8A8577; --border:#E2E8D6; --white:#FFFFFF;
-    --plan-amber:#C9862E; --red:#A13F2F;
-    --shadow:0 1px 2px rgba(31,77,46,.05),0 8px 24px rgba(31,77,46,.06);
+    --cream:#FAF7EE;
+    --sage-pale:#E8F0DD;
+    --forest:#1F4D2E;
+    --green:#5A9B5C;
+    --leaf:#9BC98E;
+    --ink:#2B2A26;
+    --muted:#8A8577;
+    --border:#DCE4CC;
+    --white:#FFFFFF;
+    --plan-amber:#C9862E;
   }
-  html{-webkit-text-size-adjust:100%}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+  body{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+  }
   .mono{font-family:'SF Mono','JetBrains Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
-  button{font-family:inherit}
 
-  /* top bar */
-  header{position:sticky;top:0;z-index:50;background:rgba(250,247,238,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
-  .bar{max-width:1240px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap}
-  .brand{display:flex;align-items:baseline;gap:12px;min-width:0}
-  header h1{font-size:21px;font-weight:700;color:var(--forest);letter-spacing:-.02em}
-  .stamp{font-size:12px;color:var(--muted);white-space:nowrap}
-  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .seg{display:inline-flex;background:var(--sage-pale);border-radius:10px;padding:3px}
-  .period-btn{font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;border:0;background:transparent;color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
-  .period-btn.active{background:var(--forest);color:#fff;box-shadow:0 1px 3px rgba(31,77,46,.3)}
-  .period-btn:hover:not(.active){color:var(--forest)}
-  .ghost{font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--paper);color:var(--ink-2);cursor:pointer}
-  .ghost:hover{border-color:var(--green);color:var(--forest)}
-  .ghost.on{border-color:var(--forest);color:var(--forest)}
-  .custom{display:none;width:100%;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px}
-  .custom.open{display:flex}
-  .custom input{padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:var(--paper);color:var(--ink);min-width:0;flex:1 1 130px;max-width:190px;font-family:inherit}
-  .custom span{font-size:12px;color:var(--muted)}
+  .preview-banner{
+    background:var(--forest);color:#fff;text-align:center;
+    padding:8px 16px;font-size:12px;font-weight:600;letter-spacing:.02em;
+  }
 
-  main{padding:22px 32px 64px;max-width:1240px;margin:0 auto}
+  header{
+    padding:28px 40px 20px;display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:16px;border-bottom:1px solid var(--border);
+  }
+  header h1{font-size:24px;font-weight:700;color:var(--forest);letter-spacing:-.01em}
+  header p{font-size:13px;color:var(--muted);margin-top:2px}
 
-  /* overview */
-  .overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
-  .ov{background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;box-shadow:var(--shadow);transition:transform .15s,border-color .15s;color:inherit}
-  .ov:hover{transform:translateY(-1px);border-color:var(--leaf)}
-  .ov-l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-  .ov-n{font-size:30px;font-weight:700;color:var(--forest);line-height:1.15;margin-top:4px}
-  .ov-s{font-size:12px;color:var(--ink-2);margin-top:2px}
-  .ov-s b{color:var(--forest)}
+  .period-group{display:flex;gap:8px}
+  .period-btn{
+    font-size:12px;padding:7px 16px;border-radius:20px;
+    border:1px solid var(--border);background:var(--white);
+    color:var(--muted);cursor:pointer;transition:all .15s;
+  }
+  .period-btn.active{background:var(--forest);border-color:var(--forest);color:#fff}
+  .period-btn:hover:not(.active){border-color:var(--green);color:var(--forest)}
 
-  /* section panel */
-  .section{background:var(--paper);border:1px solid var(--border);border-radius:18px;padding:20px 22px 22px;margin-bottom:20px;box-shadow:var(--shadow);scroll-margin-top:96px}
-  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;margin-bottom:16px}
-  .section-title{font-size:17px;font-weight:700;color:var(--forest);letter-spacing:-.01em}
-  .section-sub{font-size:12px;color:var(--muted);margin-top:2px}
-  .stats{display:flex;gap:22px}
-  .stat{text-align:right}
-  .stat .v{font-size:20px;font-weight:700;color:var(--ink);line-height:1.1}
-  .stat .k{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:3px}
-  .stat.rev .v{color:var(--forest)}
-  .row-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 2px}
+  .legend{display:flex;gap:18px;align-items:center;padding:14px 40px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+  .legend-item{display:flex;align-items:center;gap:6px}
+  .legend-swatch{width:20px;height:2px}
+  .legend-swatch.live{background:var(--leaf)}
+  .legend-swatch.planned{background:var(--plan-amber);border-top:2px dashed var(--plan-amber);background:none;height:0}
+  .legend-hint{font-size:11px;color:var(--muted);font-style:italic}
 
-  .node-row{display:grid;gap:12px;position:relative;z-index:2;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-  .node{background:var(--sage-soft);border:1px solid var(--border);border-radius:12px;padding:12px 14px 13px;position:relative;min-width:0;transition:box-shadow .15s,border-color .15s}
-  .node:hover{border-color:var(--leaf)}
-  .node.paused{background:transparent;border-style:dashed}
-  .node.paused .node-name,.node.paused .node-stat{color:var(--muted)}
-  .node-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-  .node-name{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .node-stat{font-size:24px;font-weight:700;color:var(--forest);line-height:1.2;margin-top:4px}
-  .node-stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:1px}
-  .node-rate{flex:none;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+  main{padding:8px 40px 60px;max-width:1200px;margin:0 auto}
+
+  .section{margin-bottom:56px}
+  .section-title{font-size:20px;font-weight:700;color:var(--forest);letter-spacing:-.01em;margin-bottom:4px}
+  .section-sub{font-size:12px;color:var(--muted);margin-bottom:22px}
+
+  .node-row{display:grid;gap:14px;position:relative;z-index:2}
+  .node{
+    background:var(--white);border:1.5px solid var(--border);border-radius:12px;
+    padding:14px 16px;position:relative;
+    transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;
+  }
+  .node.paused{opacity:.4;filter:grayscale(1)}
+  .node-name{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node-stat{font-size:22px;font-weight:700;color:var(--forest)}
+  .node-stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:2px}
+  .node-rate{position:absolute;top:12px;right:12px;font-size:10px;font-weight:700;padding:3px 7px;border-radius:20px}
   .rate-good{background:var(--sage-pale);color:var(--forest)}
   .rate-mid{background:#FBF0D9;color:#8A6D1F}
-  .rate-low{background:#FBE4E0;color:var(--red)}
-  .share{height:4px;border-radius:4px;background:var(--border);margin-top:9px;overflow:hidden}
-  .share i{display:block;height:100%;border-radius:4px;background:var(--green)}
-  .node.rej .share i{background:#D9A79E}
-  .node.rej .node-stat{color:var(--red)}
-  .to{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
-  .to span{font-size:11px;color:var(--ink-2);background:var(--paper);border:1px solid var(--border);border-radius:20px;padding:2px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  .to span b{color:var(--forest);font-weight:700}
+  .rate-low{background:#FBE4E0;color:#A13F2F}
 
-  /* drag handles (desktop) */
-  .handle{position:absolute;left:50%;width:12px;height:12px;border-radius:50%;background:var(--white);border:2px solid var(--green);transform:translateX(-50%);cursor:grab;z-index:5;transition:transform .12s,background .12s}
-  .handle:hover{transform:translateX(-50%) scale(1.3);background:var(--sage-pale)}
-  .handle.pub-handle{bottom:-7px}
-  .handle.buy-handle{top:-7px}
+  /* Drag handles */
+  .handle{
+    position:absolute;left:50%;width:14px;height:14px;border-radius:50%;
+    background:var(--white);border:2px solid var(--green);
+    transform:translateX(-50%);cursor:grab;z-index:5;
+    transition:transform .12s,background .12s;
+  }
+  .handle:hover{transform:translateX(-50%) scale(1.25);background:var(--sage-pale)}
+  .handle.pub-handle{bottom:-8px}
+  .handle.buy-handle{top:-8px}
   .handle.dragging{cursor:grabbing;background:var(--plan-amber);border-color:var(--plan-amber)}
-  .node.drop-target{border-color:var(--plan-amber);box-shadow:0 0 0 3px rgba(201,134,46,.18)}
+  .node.drop-target{border-color:var(--plan-amber);box-shadow:0 0 0 3px rgba(201,134,46,0.18)}
 
-  .flow-wrap{position:relative;height:64px}
+  .flow-wrap{position:relative;min-height:70px}
   .flow-svg{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;overflow:visible}
-  .flow-path{fill:none;stroke:var(--leaf);stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round;animation:flowMove .8s linear infinite;pointer-events:none}
+  .flow-path{fill:none;stroke:var(--leaf);stroke-width:2;stroke-dasharray:2 7;animation:flowMove .8s linear infinite;pointer-events:none}
   .flow-path.planned{stroke:var(--plan-amber);stroke-dasharray:5 4;animation:none;pointer-events:stroke;cursor:pointer}
   .flow-path.planned:hover{stroke-width:3.5}
   .flow-hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+
   @keyframes flowMove{to{stroke-dashoffset:-18}}
-  .flow-m{display:none}
 
-  .tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px;padding:0 4px}
-  .legend-item{display:flex;align-items:center;gap:6px}
-  .legend-swatch{width:20px;height:0;border-top:2px dotted var(--leaf)}
-  .legend-swatch.planned{border-top:2px dashed var(--plan-amber)}
-  .tools .ghost{margin-left:auto;font-size:11px;padding:6px 10px;color:var(--plan-amber)}
+  .connector-final{width:3px;height:40px;margin:0 auto;background:repeating-linear-gradient(180deg,var(--green) 0 6px,transparent 6px 14px);animation:flowMove2 .9s linear infinite}
+  @keyframes flowMove2{to{background-position:0 -20px}}
 
-  .empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:13px}
+  .outcome-bar{
+    background:linear-gradient(90deg,var(--forest),var(--green));
+    border-radius:14px;padding:20px 28px;
+    display:flex;align-items:center;justify-content:space-between;
+    box-shadow:0 10px 28px rgba(31,77,46,0.18);
+  }
+  .outcome-bar .big{color:#fff;font-size:32px;font-weight:700}
+  .outcome-bar .lbl{color:rgba(255,255,255,.75);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+
+  .empty{text-align:center;padding:40px;color:var(--muted);font-size:13px}
   .empty button{margin-left:8px;font-size:12px;padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:var(--white);cursor:pointer}
 
   #drag-ghost{position:fixed;pointer-events:none;z-index:999;top:0;left:0;width:100vw;height:100vh}
   #drag-ghost path{fill:none;stroke:var(--plan-amber);stroke-width:2.5;stroke-dasharray:5 4}
-  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--forest);color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;opacity:0;transition:opacity .2s;z-index:1000;pointer-events:none}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--forest);color:#fff;padding:10px 18px;border-radius:10px;
+    font-size:12px;opacity:0;transition:opacity .2s;z-index:1000;pointer-events:none;
+  }
   .toast.show{opacity:1}
 
+  .to,.flow-m{display:none}
   @media (max-width:760px){
-    .bar{padding:10px 14px;gap:8px}
-    header h1{font-size:19px}
-    .controls{width:100%}
-    .seg{flex:1;display:flex}
-    .seg .period-btn{flex:1;padding:9px 6px}
-    main{padding:14px 12px 48px}
-    .overview{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-    .ov{padding:12px}
-    .ov-n{font-size:26px}
-    .section{padding:16px 14px 16px;border-radius:16px;margin-bottom:14px;scroll-margin-top:120px}
-    .sec-head{align-items:flex-start}
-    .stats{width:100%;justify-content:space-between;gap:10px;background:var(--sage-soft);border-radius:12px;padding:10px 14px}
-    .stat{text-align:left}
-    .node-row{grid-template-columns:1fr 1fr;gap:8px}
-    .node{padding:11px 12px 12px}
-    .node-stat{font-size:22px}
-    .handle,.flow-svg,.tools{display:none}
-    .flow-wrap{height:auto}
+    header{padding:16px 14px 12px;gap:10px}
+    header h1{font-size:20px}
+    header p{font-size:12px}
+    .period-group{width:100%;gap:6px !important}
+    .period-btn{padding:9px 10px;font-size:13px}
+    #period-today,#period-week,#period-month{flex:1 1 28%}
+    .period-group > span:first-of-type{display:none}
+    .period-group input[type=date]{flex:1 1 0;min-width:0;font-size:14px !important;padding:8px !important}
+    .legend{display:none}
+    main{padding:14px 14px 40px}
+    .section{margin-bottom:34px}
+    .section-title{font-size:18px}
+    .section-sub{margin-bottom:14px}
+    .node-row{grid-template-columns:1fr 1fr !important;max-width:none !important;gap:10px}
+    .node{padding:12px 13px}
+    .node-name{padding-right:0}
+    .node-rate{top:10px;right:10px}
+    .node[data-buyer] .node-name{padding-right:40px}
+    .handle,.flow-svg{display:none}
+    .flow-wrap{min-height:0}
     .flow-m{display:flex;align-items:center;gap:10px;margin:14px 2px 10px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
     .flow-m::before,.flow-m::after{content:'';flex:1;height:1px;background:var(--border)}
-    .row-label.buy{display:none}
+    .to{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+    .to span{font-size:11px;color:var(--ink);background:var(--sage-pale);border-radius:20px;padding:2px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+    .to span b{color:var(--forest)}
+    .connector-final{height:22px}
+    .outcome-bar{padding:14px 16px;border-radius:12px;gap:8px}
+    .outcome-bar .big{font-size:24px}
+    .outcome-bar .lbl{font-size:9px;letter-spacing:.05em}
   }
-  @media (prefers-reduced-motion:reduce){.flow-path{animation:none}}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="bar">
-    <div class="brand"><h1>Funnel</h1><span class="stamp" id="fn-stamp">Loading…</span></div>
-    <div class="controls">
-      <div class="seg">
-        <button class="period-btn active" id="period-today" onclick="setPeriod('today')">Today</button>
-        <button class="period-btn" id="period-week" onclick="setPeriod('week')">This week</button>
-        <button class="period-btn" id="period-month" onclick="setPeriod('month')">This month</button>
-      </div>
-      <button class="ghost" id="fn-custom-btn" onclick="toggleCustom()">Custom</button>
-      <button class="ghost" onclick="fetchFunnelData()" title="Refresh">↻</button>
-    </div>
-    <div class="custom" id="fn-custom">
-      <input type="date" id="fn-date-from" aria-label="From">
-      <span>to</span>
-      <input type="date" id="fn-date-to" aria-label="To">
-      <button class="ghost" onclick="applyFunnelDateRange()">Apply</button>
-    </div>
+  <div>
+    <h1>Funnel</h1>
+    <p>Live traffic flow · Publisher → Buyer → Outcome</p>
+  </div>
+  <div class="period-group" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <button class="period-btn active" id="period-today" onclick="setPeriod('today')">Today</button>
+    <button class="period-btn" id="period-week" onclick="setPeriod('week')">This Week</button>
+    <button class="period-btn" id="period-month" onclick="setPeriod('month')">This Month</button>
+    <span style="color:var(--muted);font-size:12px;margin-left:6px">or</span>
+    <input type="date" id="fn-date-from" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px">
+    <span style="color:var(--muted);font-size:12px">to</span>
+    <input type="date" id="fn-date-to" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px">
+    <button class="period-btn" onclick="applyFunnelDateRange()">Apply</button>
   </div>
 </header>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-swatch live"></span> Live routing (actual, from real data)</div>
+  <div class="legend-item"><span class="legend-swatch planned"></span> Planned (drawn in manually)</div>
+  <div class="legend-hint">Drag from the green dot below a publisher to a buyer to add a planned connection. Click a planned (amber) line to remove it.</div>
+  <button class="period-btn" style="margin-left:auto;color:var(--plan-amber);border-color:var(--plan-amber)" onclick="clearAllPlanned()">Clear all planned lines</button>
+</div>
 
 <main>
   <div id="content">
@@ -251,14 +272,9 @@ function showToast(msg) {
   showToast._h = setTimeout(function(){ t.classList.remove('show'); }, 1800);
 }
 
-function toggleCustom() {
-  var c = document.getElementById('fn-custom');
-  c.classList.toggle('open');
-}
 function setPeriod(p) {
   PERIOD = p;
   CUSTOM_FROM = null; CUSTOM_TO = null;
-  document.getElementById('fn-custom-btn').classList.remove('on');
   document.getElementById('fn-date-from').value = '';
   document.getElementById('fn-date-to').value = '';
   ['today','week','month'].forEach(function(x){
@@ -274,7 +290,6 @@ function applyFunnelDateRange() {
   if (!f && !t) return;
   CUSTOM_FROM = f || null;
   CUSTOM_TO = t || null;
-  document.getElementById('fn-custom-btn').classList.add('on');
   ['today','week','month'].forEach(function(x){
     var el = document.getElementById('period-'+x);
     if (el) el.classList.remove('active');
@@ -317,23 +332,12 @@ async function fetchFunnelData() {
     LAST_DATA = d;
 
     var routing = d.routing || {};
-    var secs = [['mva', 'MVA', d.mva, null]];
-    if (d.transfers) secs.push(['transfers', 'MVA Transfers', d.transfers, { unit: 'transferred', total: 'Transfers', won: 'Converted' }]);   // admin login only
-    if (d.ssdi) secs.push(['ssdi', 'SSDI', d.ssdi, null]);   // absent for a partner login
-    if (d.mass_tort) secs.push(['mass_tort', 'Mass Tort', d.mass_tort, null]);   // absent for a partner login
-    var html = '<div class="overview">' + secs.map(function(x){
-      var t = sectionTotals(x[2]), w = x[3] || WORDS;
-      return '<button class="ov" onclick="jumpTo(\'' + x[0] + '\')"><div class="ov-l">' + escapeHtml(x[1]) + '</div>' +
-        '<div class="ov-n mono">' + t.received + '</div>' +
-        '<div class="ov-s"><b>' + t.accepted + '</b> ' + escapeHtml(w.won.toLowerCase()) + ' · <b>' + money(t.revenue) + '</b></div></button>';
-    }).join('') + '</div>';
-    secs.forEach(function(x){ html += renderSection(x[0], x[1], x[2], routing, x[3]); });
-    html += '<div class="tools">' +
-      '<div class="legend-item"><span class="legend-swatch"></span> Live flow, from real data</div>' +
-      '<div class="legend-item"><span class="legend-swatch planned"></span> Planned. Drag from a publisher dot to a buyer to add one, click it to remove.</div>' +
-      '<button class="ghost" onclick="clearAllPlanned()">Clear planned lines</button></div>';
+    var html = '';
+    html += renderSection('mva', 'MVA', d.mva, routing);
+    if (d.transfers) html += renderSection('transfers', 'MVA TRANSFERS', d.transfers, routing, { unit: 'transferred', total: 'Total Transfers', won: 'Converted' });   // patch 453: admin login only
+    if (d.ssdi) html += renderSection('ssdi', 'SSDI', d.ssdi, routing);   // absent for a partner login
+    if (d.mass_tort) html += renderSection('mass_tort', 'MASS TORT', d.mass_tort, routing);   // absent for a partner login
     content.innerHTML = html;
-    document.getElementById('fn-stamp').textContent = 'Updated ' + new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
     requestAnimationFrame(function(){
       drawAllLines();
@@ -344,68 +348,60 @@ async function fetchFunnelData() {
   }
 }
 
-var WORDS = { unit: 'leads received', total: 'Leads', won: 'Billable' };
-function money(n) { return '$' + (parseFloat(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 }); }
-function sectionTotals(data) {
-  var t = { received: 0, accepted: 0, revenue: 0 };
-  Object.keys(data.publishers).forEach(function(id){ var p = data.publishers[id]; t.received += p.received; t.accepted += p.accepted; t.revenue += p.revenue; });
-  return t;
-}
-function jumpTo(key) { var el = document.getElementById('fn-sec-' + key); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-
 function renderSection(key, label, data, routing, words) {
-  words = words || WORDS;
+  words = words || { unit: 'leads received', total: 'Total Leads', won: 'Accepted / Billable' };
   var pubIds = Object.keys(data.publishers);
   var buyerNames = Object.keys(data.buyers);
-  var tot = sectionTotals(data);
-  var edges = data.edges || {};
-  var buyerTotal = 0; buyerNames.forEach(function(n){ buyerTotal += data.buyers[n].received; });
 
+  var totalReceived = 0, totalAccepted = 0, totalRevenue = 0;
+  pubIds.forEach(function(id){
+    totalReceived += data.publishers[id].received;
+    totalAccepted += data.publishers[id].accepted;
+    totalRevenue += data.publishers[id].revenue;
+  });
+
+  var pubCols = Math.max(pubIds.length, 1);
   var pubNodesHtml = pubIds.map(function(id, i){
     var p = data.publishers[id];
     var isPaused = p.received === 0;
-    var m = edges[id] || {};
-    var chips = Object.keys(m).sort(function(a, b){ return m[b] - m[a]; }).map(function(b){ return '<span>' + escapeHtml(b) + ' <b>' + m[b] + '</b></span>'; }).join('');
+    var em = (data.edges || {})[id] || {};
+    var chips = Object.keys(em).sort(function(a, b){ return em[b] - em[a]; }).map(function(b){ return '<span>' + escapeHtml(b) + ' <b>' + em[b] + '</b></span>'; }).join('');
     return '<div class="node' + (isPaused ? ' paused' : '') + '" id="fn-pub-' + key + '-' + i + '" data-pubid="' + escapeHtml(id) + '" data-section="' + key + '">' +
-      '<div class="node-top"><div class="node-name" title="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</div></div>' +
+      '<div class="node-name">' + escapeHtml(p.name) + '</div>' +
       '<div class="node-stat mono">' + p.received + '</div>' +
-      '<div class="node-stat-label">' + (isPaused ? 'inactive' : 'sent') + '</div>' +
+      '<div class="node-stat-label">' + (isPaused ? 'inactive' : 'received') + '</div>' +
       (chips ? '<div class="to">' + chips + '</div>' : '') +
       '<div class="handle pub-handle" data-role="pub-handle" data-section="' + key + '" data-pubid="' + escapeHtml(id) + '" title="Drag to a buyer to add a planned connection"></div>' +
       '</div>';
   }).join('');
 
+  var buyerCols = Math.max(buyerNames.length, 1);
   var buyerNodesHtml = buyerNames.map(function(name, i){
     var b = data.buyers[name];
     var rate = b.received ? (b.accepted / b.received) : 0;
     var isInactive = b.received === 0;
-    var isRej = /^(rejected|missed)$/i.test(name);
-    var share = buyerTotal ? Math.round(b.received / buyerTotal * 100) : 0;
-    return '<div class="node' + (isInactive ? ' paused' : '') + (isRej ? ' rej' : '') + '" id="fn-buy-' + key + '-' + i + '" data-buyer="' + escapeHtml(name) + '" data-section="' + key + '">' +
+    return '<div class="node' + (isInactive ? ' paused' : '') + '" id="fn-buy-' + key + '-' + i + '" data-buyer="' + escapeHtml(name) + '" data-section="' + key + '">' +
       '<div class="handle buy-handle" data-role="buy-handle" data-section="' + key + '" data-buyer="' + escapeHtml(name) + '"></div>' +
-      '<div class="node-top"><div class="node-name" title="' + escapeHtml(name) + '">' + escapeHtml(name) + '</div>' +
-        (isInactive || isRej || !b.accepted ? '' : '<div class="node-rate ' + rateClass(b.accepted, b.received) + '" title="Share of these that are ' + escapeHtml(words.won.toLowerCase()) + '">' + Math.round(rate*100) + '%</div>') + '</div>' +
+      (isInactive ? '' : '<div class="node-rate ' + rateClass(b.accepted, b.received) + '">' + Math.round(rate*100) + '%</div>') +
+      '<div class="node-name">' + escapeHtml(name) + '</div>' +
       '<div class="node-stat mono">' + b.received + '</div>' +
-      '<div class="node-stat-label">' + (isInactive ? 'no traffic' : (isRej ? 'not delivered' : share + '% of volume')) + '</div>' +
-      (isInactive ? '' : '<div class="share"><i style="width:' + share + '%"></i></div>') +
+      '<div class="node-stat-label">' + (isInactive ? 'no traffic' : 'received') + '</div>' +
       '</div>';
   }).join('');
 
   return '' +
-    '<div class="section" id="fn-sec-' + key + '">' +
-      '<div class="sec-head">' +
-        '<div><div class="section-title">' + escapeHtml(label) + '</div>' +
-        '<div class="section-sub">' + pubIds.length + ' publisher' + (pubIds.length === 1 ? '' : 's') + ' · ' + tot.received + ' ' + escapeHtml(words.unit) + '</div></div>' +
-        '<div class="stats">' +
-          '<div class="stat"><div class="v mono">' + tot.received + '</div><div class="k">' + escapeHtml(words.total) + '</div></div>' +
-          '<div class="stat"><div class="v mono">' + tot.accepted + '</div><div class="k">' + escapeHtml(words.won) + '</div></div>' +
-          '<div class="stat rev"><div class="v mono">' + money(tot.revenue) + '</div><div class="k">Revenue</div></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="row-label">Publishers</div>' +
-      '<div class="node-row">' + pubNodesHtml + '</div>' +
+    '<div class="section">' +
+      '<div class="section-title">' + escapeHtml(label) + '</div>' +
+      '<div class="section-sub">' + pubIds.length + ' publisher' + (pubIds.length === 1 ? '' : 's') + ' tracked · ' + totalReceived + ' ' + escapeHtml(words.unit) + '</div>' +
+      '<div class="node-row" style="grid-template-columns:repeat(' + pubCols + ',1fr)">' + pubNodesHtml + '</div>' +
       '<div class="flow-wrap" id="fn-flow-' + key + '"><svg class="flow-svg" id="fn-svg-' + key + '"></svg><div class="flow-m">Buyers</div></div>' +
-      '<div class="node-row">' + buyerNodesHtml + '</div>' +
+      '<div class="node-row" style="grid-template-columns:repeat(' + buyerCols + ',1fr);max-width:' + Math.min(buyerCols, 4) * 260 + 'px;margin:0 auto 8px">' + buyerNodesHtml + '</div>' +
+      '<div class="connector-final"></div>' +
+      '<div class="outcome-bar">' +
+        '<div><div class="lbl">' + escapeHtml(words.total) + '</div><div class="big mono">' + totalReceived + '</div></div>' +
+        '<div style="text-align:center"><div class="lbl">' + escapeHtml(words.won) + '</div><div class="big mono">' + totalAccepted + '</div></div>' +
+        '<div style="text-align:right"><div class="lbl">Revenue</div><div class="big mono">$' + totalRevenue.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0}) + '</div></div>' +
+      '</div>' +
     '</div>';
 }
 
@@ -415,7 +411,6 @@ function drawAllLines() {
   drawSectionLines('mva', LAST_DATA.mva, routing);
   if (LAST_DATA.transfers) drawSectionLines('transfers', LAST_DATA.transfers, routing);
   if (LAST_DATA.ssdi) drawSectionLines('ssdi', LAST_DATA.ssdi, routing);
-  if (LAST_DATA.mass_tort) drawSectionLines('mass_tort', LAST_DATA.mass_tort, routing);
 }
 
 function drawSectionLines(key, data, routing) {
@@ -442,10 +437,8 @@ function drawSectionLines(key, data, routing) {
     var buyRect = buyEl.getBoundingClientRect();
     var startX = pubRect.left + pubRect.width / 2 - wrapRect.left;
     var endX = buyRect.left + buyRect.width / 2 - wrapRect.left;
-    // anchor to the real card edges, so a row that wraps onto a second line still connects
-    var startY = pubRect.bottom - wrapRect.top, endY = buyRect.top - wrapRect.top;
-    var midY = (startY + endY) / 2;
-    return 'M ' + startX + ' ' + startY + ' C ' + startX + ' ' + midY + ', ' + endX + ' ' + midY + ', ' + endX + ' ' + endY;
+    var midY = wrapRect.height / 2;
+    return 'M ' + startX + ' 0 C ' + startX + ' ' + midY + ', ' + endX + ' ' + midY + ', ' + endX + ' ' + wrapRect.height;
   }
 
   // patch 309: live lines come from data.edges - the leads that ACTUALLY
