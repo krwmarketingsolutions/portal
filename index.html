@@ -1421,12 +1421,12 @@
   .dl-d:hover{background:#EFE9DB;border-color:var(--lx-line-2)}
   .dl-d.p{border-left-color:var(--lx-brown)} .dl-d.b{border-left-color:var(--lx-green)}
   .dl-d-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-  .dl-d-nm{font-weight:600;font-size:16px;line-height:1.25;min-width:0;display:block}
+  .dl-d-nm{font-weight:600;font-size:16px;line-height:1.25;min-width:0;display:block;flex:1 1 0;overflow-wrap:break-word}
   .dl-rank{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--lx-green);color:var(--lx-paper);font-size:12px;font-weight:700;margin-right:7px;vertical-align:1px}
-  .dl-d-pay{text-align:right;white-space:nowrap;flex:none;display:block}
-  .dl-d-pay b{display:block;font-size:19px;font-weight:700;line-height:1.1}
+  .dl-d-pay{text-align:right;flex:0 1 auto;max-width:46%;display:block}
+  .dl-d-pay b{display:block;font-size:19px;font-weight:700;line-height:1.1;white-space:nowrap}
   .dl-d.p .dl-d-pay b{color:var(--lx-brown)} .dl-d.b .dl-d-pay b{color:var(--lx-green)}
-  .dl-d-pay small{font-size:12px;color:var(--lx-ink-3)}
+  .dl-d-pay small{display:block;font-size:12px;line-height:1.3;color:var(--lx-ink-3)}
   .dl-d-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
   .dl-tag{font-size:11.5px;font-weight:600;border-radius:10px;padding:2px 8px;background:var(--lx-paper-2);color:var(--lx-ink-2)}
   .dl-tag.own{background:var(--lx-brown-soft);color:var(--lx-brown)}
@@ -1496,10 +1496,11 @@
   .dl-docadd input{font:inherit;font-size:14.5px;color:#1E2A22;background:#FBF8F1;border:1px solid #B9AE95;border-radius:3px;padding:6px 8px;min-width:0}
   .dl-dstat{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:#4E5A52;margin-top:8px}
   .dl-dstat b{color:#1E2A22}
+  @media(max-width:1280px){ .dl-v-b{grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr)} .dl-mid i{min-width:8px} .dl-mid .k{margin:0 4px;padding:5px 8px;font-size:13px} }
   @media(max-width:900px){
     .dl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .dl-head,.dl-wrap{padding-left:16px !important;padding-right:16px !important}
     .dl-terms{grid-template-columns:1fr} .dl-docadd{grid-template-columns:1fr}
-    .dl-v-b{grid-template-columns:1fr;gap:16px;padding:14px} .dl-mid{display:none} .dl-v-h{padding:12px 14px}
+    .dl-v-b{grid-template-columns:minmax(0,1fr);gap:16px;padding:14px} .dl-mid{display:none} .dl-v-h{padding:12px 14px}
     .dl-mgd>summary{padding:11px 14px} .dl-mgd-in{padding:0 14px 14px}
   }
   /* patch 458: live deals leave the Outreach tracker for the Deals tab */
@@ -3830,7 +3831,7 @@ SELECT required_fields FROM campaigns WHERE slug = 'SLUG';</pre>
    A home-screen app on iOS can sit on a cached copy of this file for a long
    time. version.txt is fetched with no-store so it is always the real one;
    if it does not match the build running here, reload once. */
-var KRW_BUILD = '20261211-153312';
+var KRW_BUILD = '20261211-153631';
 /* The Funnel tab always opens a fresh copy of the page (it has no auto-update of its own). */
 (function(){ try{ var f=document.getElementById('nav-funnel'); if(!f) return;
   var fresh=function(){ f.href='https://krwmarketingsolutions.github.io/portal/funnel.html?t='+Date.now(); };
