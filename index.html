@@ -1443,6 +1443,11 @@
   .dl-tbl tbody tr.none td:first-child{box-shadow:inset 4px 0 0 var(--lx-line-2)}
   .dl-nm{font-weight:600;color:var(--lx-ink);font-size:16px;line-height:1.25}
   .dl-code{font-size:12.5px;color:var(--lx-ink-3);margin-top:3px}
+  .dl-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px} .dl-tags .dl-code{margin-top:0}
+  .dl-tbl th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dl-tbl col.c-deal{width:24%} .dl-tbl col.c-pay{width:13%} .dl-tbl col.c-to{width:24%} .dl-tbl col.c-cyc{width:15%} .dl-tbl col.c-live{width:10%} .dl-tbl col.c-note{width:14%}
+  @media(max-width:1500px){ .dl-hide-xl{display:none} .dl-tbl col.c-deal{width:27%} .dl-tbl col.c-pay{width:15%} .dl-tbl col.c-to{width:28%} .dl-tbl col.c-cyc{width:18%} .dl-tbl col.c-live{width:12%} }
+  @media(max-width:1180px){ .dl-hide-l{display:none} .dl-tbl col.c-deal{width:30%} .dl-tbl col.c-pay{width:17%} .dl-tbl col.c-to{width:31%} .dl-tbl col.c-cyc{width:22%} }
   .dl-type{display:inline-block;font-size:12px;font-weight:600;border-radius:12px;padding:3px 10px}
   .dl-type.Buyer{background:var(--lx-green-soft);color:var(--lx-green)}
   .dl-type.Publisher{background:var(--lx-brown-soft);color:var(--lx-brown)}
@@ -3808,7 +3813,7 @@ SELECT required_fields FROM campaigns WHERE slug = 'SLUG';</pre>
    A home-screen app on iOS can sit on a cached copy of this file for a long
    time. version.txt is fetched with no-store so it is always the real one;
    if it does not match the build running here, reload once. */
-var KRW_BUILD = '20261211-151310';
+var KRW_BUILD = '20261211-151601';
 /* The Funnel tab always opens a fresh copy of the page (it has no auto-update of its own). */
 (function(){ try{ var f=document.getElementById('nav-funnel'); if(!f) return;
   var fresh=function(){ f.href='https://krwmarketingsolutions.github.io/portal/funnel.html?t='+Date.now(); };
@@ -4894,21 +4899,20 @@ function dlRender(){
   if(!rows.length){ list.innerHTML='<div class="dl-empty">Nothing matches that filter.</div>'; return; }
   var groups={}; rows.forEach(function(c){ var v=dlDeal(c).vertical||'Terms not set'; (groups[v]=groups[v]||[]).push(c); });
   var order=Object.keys(groups).sort(function(a,b){ if(a==='Terms not set')return 1; if(b==='Terms not set')return -1; return a.localeCompare(b); });
-  var cols='<colgroup><col style="width:21%"><col style="width:9%"><col style="width:12%"><col style="width:22%"><col class="dl-hide-m" style="width:13%"><col class="dl-hide-m" style="width:9%"><col class="dl-hide-m" style="width:14%"></colgroup>';
+  var cols='<colgroup><col class="c-deal"><col class="c-pay"><col class="c-to"><col class="c-cyc dl-hide-m"><col class="c-live dl-hide-l"><col class="c-note dl-hide-xl"></colgroup>';
   list.innerHTML=order.map(function(v){ var g=groups[v];
     var nb=g.filter(function(c){return dlDeal(c).type==='Buyer';}).length, np=g.filter(function(c){return dlDeal(c).type==='Publisher';}).length;
     var mix=[nb?nb+(nb===1?' buyer':' buyers'):'',np?np+(np===1?' publisher':' publishers'):''].filter(Boolean).join(' · ');
-    return '<div class="dl-group"><h3>'+lxEsc(v)+' <span>'+g.length+'</span>'+(mix?'<em>'+mix+'</em>':'')+'</h3><table class="dl-tbl">'+cols+'<thead><tr><th>Deal</th><th>Type</th><th>Payout</th><th>Sends to</th><th class="dl-hide-m">Pay cycle</th><th class="dl-hide-m">Live since</th><th class="dl-hide-m">Latest note</th></tr></thead><tbody>'+
+    return '<div class="dl-group"><h3>'+lxEsc(v)+' <span>'+g.length+'</span>'+(mix?'<em>'+mix+'</em>':'')+'</h3><table class="dl-tbl">'+cols+'<thead><tr><th>Deal</th><th>Payout</th><th>Sends to</th><th class="dl-hide-m">Pay cycle</th><th class="dl-hide-l">Live since</th><th class="dl-hide-xl">Latest note</th></tr></thead><tbody>'+
       g.map(function(c){ var d=dlDeal(c); var t=d.type||''; var out=t==='Publisher'; var n=dlNum(d.payout);
         var pay=d.payout?'<div class="dl-pay '+(out?'out':'in')+'">'+lxEsc(dlMoney(d.payout))+'</div><div class="dl-paybar'+(out?' out':'')+'"><i style="width:'+(maxPay?Math.max(6,Math.round(n/maxPay*100)):0)+'%"></i></div><div class="dl-unit">'+lxEsc(d.unit||'per signed case')+(out?' · we pay':t==='Buyer'?' · they pay':'')+'</div>':'<span class="dl-muted">not set</span>';
         var ln=dlLastNote(c), nm=ln.match(/^([A-Z][a-z]{2} \d{1,2}, \d{4}):\s*(.*)$/);
-        return '<tr class="'+(t||'none')+'" onclick="dlOpen('+c.id+')"><td><div class="dl-nm">'+lxEsc(c.name)+'</div><div class="dl-code">'+lxEsc(c.code||'')+(c.stage==='scaling'?' <span class="dl-stage scaling">Scaling</span>':'')+'</div></td>'+
-          '<td><span class="dl-type '+(t||'none')+'">'+lxEsc(t||'Not set')+'</span></td>'+
+        return '<tr class="'+(t||'none')+'" onclick="dlOpen('+c.id+')"><td><div class="dl-nm">'+lxEsc(c.name)+'</div><div class="dl-tags"><span class="dl-type '+(t||'none')+'">'+lxEsc(t||'Type not set')+'</span>'+(c.stage==='scaling'?'<span class="dl-stage scaling">Scaling</span>':'')+(c.code?'<span class="dl-code">'+lxEsc(c.code)+'</span>':'')+'</div></td>'+
           '<td>'+pay+'</td>'+
           '<td>'+(d.sends_to?lxEsc(d.sends_to):'<span class="dl-muted">not set</span>')+dlStates(d.states)+'</td>'+
           '<td class="dl-hide-m">'+(d.pay_cycle?lxEsc(d.pay_cycle):'<span class="dl-muted">not set</span>')+'</td>'+
-          '<td class="dl-hide-m">'+(c.live_since?'<div class="dl-since">'+lxEsc(dlDate(c.live_since))+'<small>'+dlDays(c.live_since)+'</small></div>':'<span class="dl-muted">not set</span>')+'</td>'+
-          '<td class="dl-hide-m">'+(nm?'<div class="dl-note-d">'+lxEsc(nm[1])+'</div>':'')+'<div class="dl-note">'+lxEsc(nm?nm[2]:ln)+'</div></td></tr>';
+          '<td class="dl-hide-l">'+(c.live_since?'<div class="dl-since">'+lxEsc(dlDate(c.live_since))+'<small>'+dlDays(c.live_since)+'</small></div>':'<span class="dl-muted">not set</span>')+'</td>'+
+          '<td class="dl-hide-xl">'+(nm?'<div class="dl-note-d">'+lxEsc(nm[1])+'</div>':'')+'<div class="dl-note">'+lxEsc(nm?nm[2]:ln)+'</div></td></tr>';
       }).join('')+'</tbody></table></div>';
   }).join('');
 }
@@ -4939,6 +4943,7 @@ function dlOpen(id,keep){
     '<div class="lx-dsec"><h4>Deal terms</h4><div class="dl-terms">'+form+'</div><div class="ob-row" style="margin-top:10px"><button class="lx-btn" onclick="dlSaveTerms('+c.id+')">Save terms</button></div></div>'+
     '<div class="lx-dsec ob-add"><h4>Add a note</h4><textarea id="dl-note" placeholder="What happened, what is next"></textarea><div class="ob-row" style="margin-top:8px"><button class="lx-btn" onclick="dlAddNote('+c.id+')">Save note</button></div></div>'+
     '<div class="lx-dsec"><h4>Notes, newest first</h4><div class="dl-nlist">'+notes+'</div></div>'+
+    '<div class="lx-dsec"><h4>Live since</h4><div class="ob-row"><input type="date" id="dl-live" value="'+(c.live_since?new Date(c.live_since).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}):'')+'" onchange="dlSetLive('+c.id+',this.value)"><span style="font-size:13px;color:#8A9089">Change it if the deal started earlier</span></div></div>'+
     '<div class="lx-dsec"><h4>Stage</h4><div class="ob-row"><select onchange="dlSetStage('+c.id+',this.value)">'+(obStages.length?obStages:['prospect','pre-contract','contract-sent','pending-setup','live','scaling']).map(function(s){return '<option value="'+s+'"'+(s===c.stage?' selected':'')+'>'+lxEsc(obStageLabel(s))+'</option>';}).join('')+'</select><span style="font-size:13px;color:var(--lx-ink-3)">Moving it off Live takes it off this page</span></div></div>';
   if(!keep){ document.getElementById('lx-shade').classList.add('open'); var dr=document.getElementById('lx-drawer'); dr.classList.add('open'); dr.setAttribute('aria-hidden','false'); }
 }
@@ -4947,6 +4952,7 @@ function dlPut(id,body,msg){
   .then(function(r){return r.json();}).then(function(d){ if(!d.ok)throw new Error(d.error||'save failed'); showToast(msg||'Saved'); dlFetch(); if(typeof obFetch==='function')obFetch(); })
   .catch(function(e){ showToast('Save failed: '+e.message); });
 }
+function dlSetLive(id,v){ if(!v)return; dlPut(id,{live_since:v+'T20:00:00Z'},'Live date saved'); }
 function dlSaveTerms(id){
   var c=dlData.find(function(x){return x.id===id;}); var d=Object.assign({},dlDeal(c));
   DL_FIELDS.forEach(function(f){ var el=document.getElementById('dl-f-'+f[0]); if(el) d[f[0]]=el.value.trim(); });
