@@ -660,7 +660,16 @@ function toggleSection(id){
 var MVA_PORTAL_URL = 'https://krwmarketingsolutions.github.io/leads-portal/';
 function isMvaPortalPub(pubId, loginId){ var s = String(pubId || '') + ' ' + String(loginId || ''); return /RIDESHARE|ROBLOX|-RS-|LA-HI|LEADBLOOM|NYC-MVA|KANTHONY|LJA-MVA/i.test(s) && !/JOSHUA/i.test(s); }
 window.addEventListener('load', function(){
-  try { var raw = sessionStorage.getItem('krw_sess'); if (raw) { S = JSON.parse(raw); if (isMvaPortalPub(S.pub_id, S.pub_id)) { sessionStorage.removeItem('krw_sess'); location.replace(MVA_PORTAL_URL + '?pub=' + encodeURIComponent(S.pub_id)); return; } showPortal(); } } catch(e) {}
+  try { var raw = sessionStorage.getItem('krw_sess'); if (raw) { S = JSON.parse(raw); if (isMvaPortalPub(S.pub_id, S.pub_id)) { sessionStorage.removeItem('krw_sess'); location.replace(MVA_PORTAL_URL + '?pub=' + encodeURIComponent(S.pub_id)); return; }
+      // Dec 14: a page refresh re-reads the publisher record, so a changed payout rate shows without signing in again
+      var done = false, go = function(){ if (done) return; done = true; showPortal(); };
+      setTimeout(go, 4000);
+      fetch(API + '/publishers/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pub_id:S.pub_id}) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){ if (d && d.ok) { S.payout_rate = d.payout_rate || null; if (d.name) S.name = d.name; if (d.did) S.did = d.did; sessionStorage.setItem('krw_sess', JSON.stringify(S)); } })
+        .catch(function(){})
+        .then(go);
+    } } catch(e) {}
   loadNotifPrefs();
 });
 
