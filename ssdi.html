@@ -1231,6 +1231,14 @@ var DETAIL_ALLOWED_FIELDS = [
   { key: 'payout_amount', label: 'Payout' },
   { key: 'revenue', label: 'Payout' },
   { key: 'notes', label: 'Notes' },
+  // Dec 16 (Kyler): the disqualification reason from the firm sheet, so a publisher
+  // can see why a lead did not convert. This key is set only from that sheet (server
+  // patch 472) - deliberately NOT disp_note, which for publishers that are not
+  // sheet-backed carries raw buyer_disposition text that has never been audited for
+  // buyer references. The sheet's "Center Code" and "Lead Owner" columns are never
+  // read by the scanner and must never appear here: they identify the buyer and its
+  // intake staff.
+  { key: 'sheet_status_detail', label: 'Status detail' },
 ];
 
 function openDetail(item, kind){
