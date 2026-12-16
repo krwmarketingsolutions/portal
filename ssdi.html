@@ -1231,6 +1231,15 @@ var DETAIL_ALLOWED_FIELDS = [
   { key: 'payout_amount', label: 'Payout' },
   { key: 'revenue', label: 'Payout' },
   { key: 'notes', label: 'Notes' },
+  // Dec 16: the firm sheet's own age, disposition reason and converted date. These
+  // three keys are set only from that sheet (server patch 472) - deliberately NOT
+  // disp_note, which for publishers that are not sheet-backed carries raw
+  // buyer_disposition text that has never been audited for buyer references. The
+  // sheet's "Center Code" and "Lead Owner" columns are never read by the scanner
+  // and must never appear here: they identify the buyer and its intake staff.
+  { key: 'age', label: 'Age' },
+  { key: 'sheet_status_detail', label: 'Status detail' },
+  { key: 'sheet_converted', label: 'Converted' },
 ];
 
 function openDetail(item, kind){
